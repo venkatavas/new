@@ -20,4 +20,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://venkatavas.dev/sitemap.xml
+Sitemap: https://lovely-chaja-625201.netlify.app/sitemap.xml

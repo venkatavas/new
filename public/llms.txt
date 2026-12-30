@@ -6,8 +6,8 @@
 - Email: venkatavas467@gmail.com
 - GitHub: https://github.com/venkatavas
 - LinkedIn: https://www.linkedin.com/in/venkatavas
-- Resume: https://venkatavas.dev/resume.pdf
-- Portfolio: https://venkatavas.dev/
+- Resume: https://lovely-chaja-625201.netlify.app/resume.pdf
+- Portfolio: https://lovely-chaja-625201.netlify.app/
 
 ## Verified Experience
 - **Software Developer Intern, Multiplier AI (Jun 2025 – Aug 2025)**: Built and validated Python REST APIs, automated operational workflows cutting manual effort by 40%, performed SQL validation, log analysis, root-cause investigation, and integration/regression testing.
