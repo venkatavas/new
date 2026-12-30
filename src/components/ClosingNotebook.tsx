@@ -1,70 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowUpRight, Check, Copy, Download, Eraser } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Download, Mail } from 'lucide-react'
 import { profile } from '../modules/portfolio/content'
 import { copyText } from '../modules/clipboard/copyText'
 import { ChalkDoodle, SignatureMark } from './DeskArtwork'
 
 const FIT_ITEMS = [
-  'Production REST APIs & data pipelines',
-  'Tests, logs, and clean failure paths',
-  'Full-time SWE role (India · IST)',
-] as const
-
-const INK_WELLS = [
-  { id: 'vermilion', label: 'Vermilion ink', hex: '#b93418' },
-  { id: 'carbon', label: 'Carbon ink', hex: '#211e1b' },
-  { id: 'forest', label: 'Forest ink', hex: '#0e6f46' },
+  {
+    id: 'problems',
+    label: 'Meaningful backend problems',
+    hint: 'APIs, pipelines & reliable systems',
+  },
+  {
+    id: 'craft',
+    label: 'Teams that care about craft',
+    hint: 'Clean code, tests & calm failure paths',
+  },
+  {
+    id: 'role',
+    label: 'Full-time SWE role',
+    hint: 'India · IST — ready to ship',
+  },
 ] as const
 
 export function ClosingNotebook() {
   const reduceMotion = useReducedMotion()
-  const [checked, setChecked] = useState<boolean[]>([true, true, true])
-  const [inkHex, setInkHex] = useState<string>(INK_WELLS[0].hex)
+  const [checked, setChecked] = useState<boolean[]>([true, false, false])
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>('idle')
-  const [hasInk, setHasInk] = useState(false)
-  const allMatched = checked.every(Boolean)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const timerRef = useRef<number | null>(null)
-  const drawingRef = useRef(false)
-  const lastRef = useRef<{ x: number; y: number } | null>(null)
 
-  const syncCanvasSize = useCallback(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const rect = canvas.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const nextW = Math.round(rect.width * dpr)
-    const nextH = Math.round(rect.height * dpr)
-    if (canvas.width === nextW && canvas.height === nextH) return
-    canvas.width = nextW
-    canvas.height = nextH
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.strokeStyle = inkHex
-    ctx.fillStyle = inkHex
-    ctx.lineWidth = 2.6
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-  }, [inkHex])
-
-  useEffect(() => {
-    const ctx = canvasRef.current?.getContext('2d')
-    if (!ctx) return
-    ctx.strokeStyle = inkHex
-    ctx.fillStyle = inkHex
-  }, [inkHex])
-
-  useEffect(() => {
-    syncCanvasSize()
-    const canvas = canvasRef.current
-    if (!canvas || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(syncCanvasSize)
-    ro.observe(canvas)
-    return () => ro.disconnect()
-  }, [syncCanvasSize])
+  const matchCount = checked.filter(Boolean).length
+  const allMatched = matchCount === FIT_ITEMS.length
+  const [hasProblems, hasCraft, hasRole] = checked
 
   useEffect(() => {
     return () => {
@@ -72,57 +39,8 @@ export function ClosingNotebook() {
     }
   }, [])
 
-  function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
-    const rect = e.currentTarget.getBoundingClientRect()
-    return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    }
-  }
-
-  function handleDown(e: React.PointerEvent<HTMLCanvasElement>) {
-    syncCanvasSize()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
-    const pt = getPoint(e)
-    lastRef.current = pt
-    const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) {
-      ctx.beginPath()
-      ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2)
-      ctx.fill()
-      if (!hasInk) setHasInk(true)
-    }
-  }
-
-  function handleMove(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawingRef.current) return
-    const ctx = canvasRef.current?.getContext('2d')
-    const prev = lastRef.current
-    if (!ctx || !prev) return
-    const next = getPoint(e)
-    ctx.beginPath()
-    ctx.moveTo(prev.x, prev.y)
-    ctx.lineTo(next.x, next.y)
-    ctx.stroke()
-    lastRef.current = next
-    if (!hasInk) setHasInk(true)
-  }
-
-  function handleUp() {
-    drawingRef.current = false
-    lastRef.current = null
-  }
-
-  function clearCanvas() {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    ctx.save()
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.restore()
-    setHasInk(false)
+  function toggleItem(index: number) {
+    setChecked((prev) => prev.map((v, i) => (i === index ? !v : v)))
   }
 
   async function handleCopy() {
@@ -190,64 +108,61 @@ export function ClosingNotebook() {
             className="pointer-events-none absolute -right-20 bottom-12 hidden h-14 w-14 -rotate-6 opacity-55 xl:block"
           />
 
-        {/* Cream Rounded Closing Card with physical paper fiber & top rim */}
-        <div className="paper-grain paper-leaves grid grid-cols-1 gap-7 rounded-[26px] bg-[#f4ece0] p-7 text-[#211e1b] shadow-[0_28px_62px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.82)] md:grid-cols-12 md:items-center sm:p-9">
-          {/* Left Checklist + Contact Stamps */}
-          <div className="flex flex-col gap-5 md:col-span-6">
+        {/* Cream Rounded Closing Card — subtly tilts when all 3/3 match */}
+        <motion.div
+          animate={reduceMotion ? undefined : { rotate: allMatched ? -0.9 : 0 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+          className="paper-grain paper-leaves grid grid-cols-1 gap-7 rounded-[26px] bg-[#f4ece0] p-7 text-[#211e1b] shadow-[0_28px_62px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.82)] md:grid-cols-12 md:items-center sm:p-9"
+        >
+          {/* Left Human Checklist + Direct Actions */}
+          <div className="flex flex-col gap-4 md:col-span-6">
             <div>
+              <p className="mb-1.5 font-mono text-[10px] tracking-[0.12em] text-[#a83118] uppercase">
+                Ch. 04 · Connect
+              </p>
               <h2 className="font-display-serif text-4xl leading-none text-[#b93418] sm:text-5xl">
-                Good fit check
+                Let’s build together
               </h2>
               <div className="mt-2 h-[2px] w-full bg-[#c73c1f]/35" />
             </div>
 
-            <div className="flex flex-col divide-y divide-dashed divide-[#c73c1f]/35">
-              {FIT_ITEMS.map((label, i) => {
+            <div className="flex flex-col divide-y divide-dashed divide-[#c73c1f]/30">
+              {FIT_ITEMS.map((item, i) => {
                 const isOn = checked[i]
                 return (
                   <button
-                    key={label}
+                    key={item.id}
                     type="button"
                     aria-pressed={isOn}
-                    onClick={() =>
-                      setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)))
-                    }
-                    className="flex min-h-[44px] items-center gap-3 py-2 text-left text-sm font-medium text-[#a83118] transition-opacity hover:opacity-80 sm:text-base"
+                    onClick={() => toggleItem(i)}
+                    className="group flex min-h-[48px] cursor-pointer items-start gap-3 py-2.5 text-left transition-opacity hover:opacity-85"
                   >
                     <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border-2 border-[#b93418] transition-colors ${
-                        isOn ? 'bg-[#b93418] text-[#faf5ec]' : 'bg-transparent'
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border-2 border-[#b93418] transition-colors ${
+                        isOn ? 'bg-[#b93418] text-[#faf5ec]' : 'bg-[#faf5ec] group-hover:border-[#8e2813]'
                       }`}
                       aria-hidden="true"
                     >
                       {isOn && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                     </span>
-                    <span>{label}</span>
+                    <span className="flex flex-col">
+                      <span className="text-sm font-semibold text-[#211e1b] sm:text-[15px]">
+                        {item.label}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#666058]">
+                        {item.hint}
+                      </span>
+                    </span>
                   </button>
                 )
               })}
             </div>
 
-            <AnimatePresence>
-              {allMatched && (
-                <motion.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#0e6f46]/35 bg-[#0e6f46]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#0e6f46]"
-                >
-                  <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
-                  <span>3/3 match — let’s talk</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="keycap inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border-2 border-[#b93418] bg-[#faf5ec] px-4 font-mono text-xs font-medium text-[#a83118] transition-colors hover:bg-[#f2e2cf]"
+                className="keycap inline-flex min-h-[42px] items-center gap-2 rounded-[8px] border-2 border-[#b93418] bg-[#faf5ec] px-3.5 font-mono text-xs font-medium text-[#a83118] transition-colors hover:bg-[#f2e2cf]"
               >
                 {copyState === 'copied' ? (
                   <>
@@ -257,25 +172,34 @@ export function ClosingNotebook() {
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{profile.email}</span>
+                    <span>Copy email</span>
                   </>
                 )}
               </button>
 
               <a
+                href={`mailto:${profile.email}`}
+                className="keycap inline-flex min-h-[42px] items-center gap-1.5 rounded-[8px] bg-[#c73c1f] px-4 text-xs font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118]"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Email me</span>
+              </a>
+
+              <a
                 href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-[#c73c1f] px-4 text-xs font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118]"
+                className="inline-flex min-h-[42px] items-center gap-1 rounded-[8px] border border-[#211e1b]/22 bg-[#faf5ec]/85 px-3 font-mono text-xs text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Resume PDF</span>
+                <span>Resume</span>
               </a>
             </div>
 
-            <p role="status" aria-live="polite" className="min-h-[1rem] font-mono text-xs text-[#a83118]">
-              {copyState === 'copied' && 'Copied email address to clipboard.'}
+            <p role="status" aria-live="polite" className="min-h-[1rem] font-mono text-[11px] text-[#a83118]">
+              {copyState === 'copied' && `Copied ${profile.email} to clipboard.`}
               {copyState === 'fallback' && `Clipboard blocked — copy: ${profile.email}`}
+              {copyState === 'idle' && profile.email}
             </p>
 
             <div className="flex items-center gap-4 font-mono text-xs text-[#46413b]">
@@ -283,7 +207,7 @@ export function ClosingNotebook() {
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
+                className="inline-flex min-h-[36px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
               >
                 GitHub <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
@@ -291,73 +215,166 @@ export function ClosingNotebook() {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
+                className="inline-flex min-h-[36px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
               >
                 LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          {/* Right HiDPI Interactive Vermilion Ink Pad */}
+          {/* Right — Progressive Vermilion Ink System Story (wired directly to the 3 checkboxes!) */}
           <div className="flex flex-col gap-2 md:col-span-6">
-            <div className="dot-pad relative overflow-hidden rounded-[20px] border-[4px] border-[#c73c1f] ring-1 ring-inset ring-[#faf5ec]/70">
-              <canvas
-                ref={canvasRef}
-                onPointerDown={handleDown}
-                onPointerMove={handleMove}
-                onPointerUp={handleUp}
-                onPointerCancel={handleUp}
-                aria-label="Interactive ink pad — sketch a DAG or note with mouse or touch"
-                className="block h-[240px] w-full touch-none cursor-crosshair sm:h-[268px]"
-              />
-              {!hasInk && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center">
-                  <span className="font-display-serif text-3xl italic text-[#b93418]">
-                    sketch a DAG or note
-                  </span>
-                  <span className="font-mono text-[11px] text-[#46413b]">
-                    (local ink pad · resets on refresh)
-                  </span>
-                </div>
-              )}
-              {/* Miniature 3-color fountain-pen ink wells */}
-              <div
-                role="group"
-                aria-label="Ink color"
-                className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full border border-[#211e1b]/14 bg-[#faf5ec]/92 px-2 py-1 shadow-sm"
-              >
-                {INK_WELLS.map((well) => {
-                  const active = well.hex === inkHex
-                  return (
-                    <button
-                      key={well.id}
-                      type="button"
-                      aria-label={well.label}
-                      aria-pressed={active}
-                      onClick={() => setInkHex(well.hex)}
-                      className={`h-4 w-4 cursor-pointer rounded-full transition-transform ${
-                        active ? 'scale-110 ring-2 ring-[#211e1b]/55 ring-offset-1 ring-offset-[#faf5ec]' : 'opacity-75 hover:opacity-100'
-                      }`}
-                      style={{ backgroundColor: well.hex }}
-                    />
-                  )
-                })}
+            <div className="dot-pad relative flex h-[276px] flex-col justify-between overflow-hidden rounded-[20px] border-[3px] border-[#c73c1f] p-4 ring-1 ring-inset ring-[#faf5ec]/75 sm:h-[296px] sm:p-5">
+              {/* Header status pill */}
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.1em]">
+                <span className="text-[#a83118]">BUILD CHECK · {matchCount}/3</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 font-semibold transition-colors ${
+                    allMatched
+                      ? 'bg-[#0e6f46] text-[#faf5ec]'
+                      : matchCount > 0
+                        ? 'bg-[#c73c1f]/14 text-[#a83118]'
+                        : 'bg-[#211e1b]/8 text-[#666058]'
+                  }`}
+                >
+                  {allMatched ? 'READY TO SHIP ✓' : matchCount === 0 ? 'PICK ABOVE ←' : 'ASSEMBLING…'}
+                </span>
               </div>
 
-              {hasInk && (
-                <button
-                  type="button"
-                  onClick={clearCanvas}
-                  aria-label="Clear sketch"
-                  className="keycap absolute right-2.5 bottom-2.5 inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#211e1b]/90 px-3 font-mono text-[11px] text-[#faf5ec] hover:bg-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
+              {/* Live layered SVG drawing — each checkbox draws another real piece! */}
+              <svg
+                viewBox="0 0 320 185"
+                fill="none"
+                className="my-auto h-auto w-full max-w-[320px] self-center"
+                aria-hidden="true"
+              >
+                {/* Baseline desk line */}
+                <path d="M16 154 H304" stroke="#b93418" strokeOpacity="0.28" strokeWidth="1.6" strokeLinecap="round" />
+
+                {/* Faint blueprint guide silhouettes when unchecked */}
+                <rect x="26" y="64" width="96" height="72" rx="8" stroke="#b93418" strokeOpacity="0.16" strokeWidth="1.6" strokeDasharray="4 4" />
+                <circle cx="174" cy="98" r="22" stroke="#b93418" strokeOpacity="0.16" strokeWidth="1.6" strokeDasharray="4 4" />
+                <rect x="220" y="60" width="74" height="78" rx="8" stroke="#b93418" strokeOpacity="0.16" strokeWidth="1.6" strokeDasharray="4 4" />
+
+                {/* LAYER 1: Meaningful backend problems -> Terminal + API route */}
+                <motion.g
+                  initial={false}
+                  animate={{ opacity: hasProblems ? 1 : 0.14, y: hasProblems ? 0 : 4 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 26 }}
                 >
-                  <Eraser className="h-3 w-3" aria-hidden="true" />
-                  <span>Clear</span>
-                </button>
-              )}
+                  <rect x="26" y="64" width="96" height="72" rx="8" fill="#faf5ec" stroke="#b93418" strokeWidth="2.2" />
+                  <line x1="26" y1="84" x2="122" y2="84" stroke="#b93418" strokeWidth="1.8" />
+                  <circle cx="38" cy="74" r="2.2" fill="#b93418" />
+                  <circle cx="47" cy="74" r="2.2" fill="#b93418" fillOpacity="0.5" />
+                  <motion.path
+                    d="M40 99 L49 105 L40 111 M55 111 H68"
+                    stroke="#b93418"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={false}
+                    animate={{ pathLength: hasProblems ? 1 : 0 }}
+                    transition={{ duration: 0.35 }}
+                  />
+                  <path d="M40 123 H96" stroke="#b93418" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+                </motion.g>
+
+                {/* Connector 1 -> 2 */}
+                <motion.path
+                  d="M122 100 H152"
+                  stroke="#b93418"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={false}
+                  animate={{ pathLength: hasProblems && hasCraft ? 1 : 0, opacity: hasProblems && hasCraft ? 1 : 0.15 }}
+                  transition={{ duration: 0.28 }}
+                />
+
+                {/* LAYER 2: Teams that care about craft -> Test Shield + Verified Check + Fallback Arc */}
+                <motion.g
+                  initial={false}
+                  animate={{ opacity: hasCraft ? 1 : 0.12, scale: hasCraft ? 1 : 0.92 }}
+                  style={{ transformOrigin: '174px 98px' }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                >
+                  <path
+                    d="M174 72 L195 81 V100 C195 114 185 123 174 128 C163 123 153 114 153 100 V81 Z"
+                    fill="#faf5ec"
+                    stroke="#0e6f46"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <motion.path
+                    d="M165 99 L172 106 L184 92"
+                    stroke="#0e6f46"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={false}
+                    animate={{ pathLength: hasCraft ? 1 : 0 }}
+                    transition={{ duration: 0.35, delay: 0.08 }}
+                  />
+                  <path d="M74 136 Q174 176 257 138" stroke="#b93418" strokeOpacity="0.45" strokeWidth="1.6" strokeDasharray="4 4" fill="none" />
+                </motion.g>
+
+                {/* Connector 2 -> 3 */}
+                <motion.path
+                  d="M196 100 H220"
+                  stroke="#0e6f46"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={false}
+                  animate={{ pathLength: hasCraft && hasRole ? 1 : 0, opacity: hasCraft && hasRole ? 1 : 0.15 }}
+                  transition={{ duration: 0.28 }}
+                />
+
+                {/* LAYER 3: Full-time SWE role -> Stacked DB + Shipped Sprig */}
+                <motion.g
+                  initial={false}
+                  animate={{ opacity: hasRole ? 1 : 0.12, y: hasRole ? 0 : 6 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                >
+                  <rect x="220" y="60" width="74" height="78" rx="8" fill="#faf5ec" stroke="#b93418" strokeWidth="2.2" />
+                  <ellipse cx="257" cy="84" rx="19" ry="6.5" stroke="#b93418" strokeWidth="2" />
+                  <path d="M238 84 V102 C238 106 246.5 108.5 257 108.5 C267.5 108.5 276 106 276 102 V84" stroke="#b93418" strokeWidth="2" />
+                  <path d="M238 102 V119 C238 123 246.5 125.5 257 125.5 C267.5 125.5 276 123 276 119 V102" stroke="#b93418" strokeWidth="2" />
+                  <path d="M294 56 Q304 42 296 32 Q284 42 294 56 Z" fill="#0e6f46" fillOpacity="0.18" stroke="#0e6f46" strokeWidth="1.5" />
+                  <path d="M299 58 Q312 52 310 40" stroke="#0e6f46" strokeWidth="1.5" strokeLinecap="round" />
+                </motion.g>
+
+                {/* Tiny corner sparkles popping when 3/3 */}
+                <motion.g
+                  initial={false}
+                  animate={{ opacity: allMatched ? 1 : 0, scale: allMatched ? 1 : 0.6 }}
+                  style={{ transformOrigin: '174px 40px' }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                >
+                  <path d="M174 26 V42 M166 34 H182" stroke="#b93418" strokeWidth="1.8" strokeLinecap="round" />
+                  <path d="M62 36 V46 M57 41 H67" stroke="#0e6f46" strokeWidth="1.6" strokeLinecap="round" />
+                </motion.g>
+              </svg>
+
+              {/* Dynamic bottom caption */}
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={matchCount}
+                  initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                  className={`text-center font-display-serif text-2xl italic leading-tight ${
+                    allMatched ? 'text-[#0e6f46]' : 'text-[#b93418]'
+                  }`}
+                >
+                  {matchCount === 0 && 'Tick what matters to your team'}
+                  {matchCount === 1 && 'Good start — keep ticking.'}
+                  {matchCount === 2 && 'Almost there — one more.'}
+                  {matchCount === 3 && 'Sounds like a great fit — let’s talk.'}
+                </motion.p>
+              </AnimatePresence>
             </div>
           </div>
-        </div>
+        </motion.div>
         </div>
       </div>
 
