@@ -303,22 +303,22 @@ export const education = {
 export const capabilityLanes: readonly CapabilityLane[] = [
   {
     index: '01',
-    title: 'Backend & APIs',
-    skills: 'Python 3.11+, Java, Flask, Spring Boot, REST APIs, OAuth 2.0, JWT auto-refresh, RBAC, and Windows Registry diagnostics.',
+    title: 'Backend',
+    skills: 'Python · Java · Spring Boot · Flask · REST APIs',
   },
   {
     index: '02',
-    title: 'Data & Healthcare',
-    skills: '5-agent ETL, 5-cluster ML, IQR outlier detection, Groq LLM with pure-Python fallback, FHIR R4, SQL, and MongoDB.',
+    title: 'Data',
+    skills: 'SQL · MongoDB · FHIR R4 · ETL pipelines',
   },
   {
     index: '03',
     title: 'Frontend',
-    skills: 'React, Next.js 15, TypeScript, TanStack Query, Redux Toolkit, Tailwind CSS, unified(), rehype-sanitize, KaTeX, and React Native.',
+    skills: 'React · Next.js · TypeScript · Tailwind',
   },
   {
     index: '04',
-    title: 'Testing & Tooling',
-    skills: 'Jest, React Testing Library, Postman, integration & regression testing, SQL validation, log analysis, and root-cause debugging.',
+    title: 'Testing',
+    skills: 'Jest · Postman · Integration & RCA',
   },
 ] as const

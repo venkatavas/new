@@ -312,15 +312,28 @@ export function App() {
               />
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-3 border-t border-[#f0ece2]/12 pt-8 sm:grid-cols-2 lg:grid-cols-4">
-              {capabilityLanes.map((lane) => (
-                <div key={lane.index} className="flex flex-col gap-1.5 rounded-[10px] border border-[#f0ece2]/12 bg-[#232423]/75 p-4">
-                  <span className="font-mono text-xs text-[#f58266]">
-                    {lane.index} · {lane.title}
-                  </span>
-                  <p className="text-xs leading-relaxed text-[#cfc9bc]">{lane.skills}</p>
-                </div>
-              ))}
+            {/* Calm Editorial Core Stack Ledger (replaces 4 generic wordy SaaS boxes) */}
+            <div className="mt-12 border-t border-[#f0ece2]/16 pt-7">
+              <div className="mb-4 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#9f998d] uppercase">
+                <span>Core Stack</span>
+                <span>4–5 essentials · details live in case studies</span>
+              </div>
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+                {capabilityLanes.map((lane) => (
+                  <div
+                    key={lane.index}
+                    className="flex flex-col gap-1.5 border-l border-[#c73c1f]/45 pl-4"
+                  >
+                    <dt className="flex items-center gap-2 font-mono text-xs text-[#f58266]">
+                      <span className="tabular-nums text-[#9f998d]">{lane.index}</span>
+                      <span>{lane.title}</span>
+                    </dt>
+                    <dd className="text-sm leading-relaxed text-[#f0ece2]/90">
+                      {lane.skills}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </section>
         </main>
