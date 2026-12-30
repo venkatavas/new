@@ -59,6 +59,7 @@ function readInitialParams(): { mode: PipelineMode; caseSlug: string | null } {
 
 function IndexCard({
   index,
+  specimenCode,
   period,
   title,
   subtitle,
@@ -69,6 +70,7 @@ function IndexCard({
   darkBadge = false,
 }: {
   index: number
+  specimenCode: string
   period: string
   title: string
   subtitle: string
@@ -83,11 +85,17 @@ function IndexCard({
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.48, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.48, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
       className={`graph-paper window-shadow relative flex flex-col gap-3 rounded-[10px] p-6 pt-8 text-[#211e1b] transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 ${rotateClass}`}
     >
       <MaskingTape className={`absolute -top-2.5 left-1/2 -translate-x-1/2 ${tapeRotateClass}`} />
-      <span className="font-mono text-xs tabular-nums text-[#a83118]">{period}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs tabular-nums text-[#a83118]">{period}</span>
+        {/* Embossed archival specimen tab */}
+        <span className="shrink-0 whitespace-nowrap rounded-[4px] border border-[#211e1b]/18 bg-[#faf5ec]/92 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#46413b] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(33,30,27,0.12)]">
+          {specimenCode}
+        </span>
+      </div>
       <div>
         <h3 className="text-xl font-semibold leading-tight text-[#211e1b]">{title}</h3>
         <p className="mt-0.5 text-sm font-medium text-[#46413b]">{subtitle}</p>
@@ -289,6 +297,7 @@ export function App() {
                 <IndexCard
                   key={item.org}
                   index={i}
+                  specimenCode={`EXP · 0${i + 1}`}
                   period={item.period}
                   title={item.role}
                   subtitle={item.org}
@@ -301,6 +310,7 @@ export function App() {
 
               <IndexCard
                 index={2}
+                specimenCode="EDU · 03"
                 period={education.period}
                 title={education.degree}
                 subtitle={education.school}

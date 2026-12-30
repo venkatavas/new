@@ -33,6 +33,17 @@ export function ClosingNotebook() {
   const allMatched = matchCount === FIT_ITEMS.length
   const [hasProblems, hasCraft, hasRole] = checked
 
+  const pickedLabels = FIT_ITEMS.filter((_, i) => checked[i]).map((item) => item.label)
+  const mailSubject =
+    pickedLabels.length > 0
+      ? `SWE Role — ${pickedLabels.join(' + ')}`
+      : 'Hello Parsha — SWE Opportunity'
+  const mailBody =
+    pickedLabels.length > 0
+      ? `Hi Parsha,\n\nWe're looking for:\n${pickedLabels.map((l) => `- ${l}`).join('\n')}\n\nLet's chat!`
+      : 'Hi Parsha,\n\nI saw your portfolio and would love to connect.'
+  const mailHref = `mailto:${profile.email}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`
+
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current)
@@ -178,7 +189,8 @@ export function ClosingNotebook() {
               </button>
 
               <a
-                href={`mailto:${profile.email}`}
+                href={mailHref}
+                title={`Subject: ${mailSubject}`}
                 className="keycap inline-flex min-h-[42px] items-center gap-1.5 rounded-[8px] bg-[#c73c1f] px-4 text-xs font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118]"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
