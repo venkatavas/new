@@ -1,0 +1,34 @@
+# Parsha Venkata Vas — Software Engineer
+
+> Backend and full-stack software engineer based in India (IST, GMT +5:30), open to full-time Software Engineer roles.
+
+## Contact
+- Email: venkatavas467@gmail.com
+- GitHub: https://github.com/venkatavas
+- LinkedIn: https://www.linkedin.com/in/venkatavas
+- Resume: https://venkatavas.dev/resume.pdf
+- Portfolio: https://venkatavas.dev/
+
+## Verified Experience
+- **Software Developer Intern, Multiplier AI (Jun 2025 – Aug 2025)**: Built and validated Python REST APIs, automated operational workflows cutting manual effort by 40%, performed SQL validation, log analysis, root-cause investigation, and integration/regression testing.
+- **Summer Research Intern, Research Centre Imarat (RCI), DRDO (May 2024 – Jun 2024)**: Built a standalone Python auditing tool checking 15+ critical system parameters through Windows Registry integration.
+
+## Education
+- **B.Tech in Information Technology, Gokaraju Rangaraju Institute of Technology (2021 – 2025)**: CGPA 7.9/10, no active backlogs; coordinated 15-member teams; secured sponsorships exceeding INR 25,000.
+
+## Flagship Shipped Projects
+1. **RTGS Governance Analytics** (Python 3.11+, 5-Agent ETL, Groq `llama-3.3-70b-versatile` + pure-Python fallback): Processed 687 records across 630+ wards in < 5 minutes; flagged 29 critical wards and 59.7% female illiteracy rate in Khammam sample. Repo: https://github.com/venkatavas/AI-Analyst
+2. **EHR Integration Dashboard** (Next.js 15, TypeScript, FHIR R4, OAuth 2.0 JWT auto-refresh, TanStack Query, Jest): CRUD across Patients, Scheduling conflict guard, Clinical ops, and Billing with Demo/Oracle Health sandbox modes. Repo: https://github.com/venkatavas/EHR-dashboard
+3. **Markdown Renderer** (React, unified(), rehype-sanitize, KaTeX): Zero-backend viewer for untrusted AI markdown (300 KB cap) with XSS sanitization and inline-styled clipboard export. Repo: https://github.com/venkatavas/Markdown_renderer
+4. **AI Support Assistant** (Python, Flask, React, MongoDB): Conversational support app with strict REST payload validation and structured error logging (private repo).
+5. **Movie Review System** (Spring Boot, React, MongoDB, RBAC): Role-based access control separating Guest, User, and Admin routes with integration tests (private repo).
+
+## Additional Builds
+- **Kanban Board** (React, TypeScript, Redux Toolkit, MUI): https://github.com/venkatavas/Kanban-board
+- **Tinypal** (React Native): https://github.com/venkatavas/tiny
+
+## Core Stack
+- Backend & APIs: Python 3.11+, Java, Flask, Spring Boot, REST APIs, OAuth 2.0, JWT, RBAC, Windows Registry diagnostics
+- Data & Healthcare: 5-agent ETL, 5-cluster ML, IQR anomaly detection, FHIR R4, SQL, MongoDB
+- Frontend: React 19, Next.js 15, TypeScript, TanStack Query, Redux Toolkit, Tailwind CSS, unified(), KaTeX, React Native
+- Testing: Jest, React Testing Library, Postman, integration & regression testing

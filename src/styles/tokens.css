@@ -1,0 +1,82 @@
+/* Engineering Field Notebook & Drafting Desk Tokens
+ * Palette: tactile dark drafting mat (#1E1F1E) x cream graph paper (#F4ECE0) x AA-safe vermilion ink
+ */
+
+:root {
+  /* Layer 1: Physical Materials */
+  --mat-900: #1e1f1e;
+  --mat-850: #242524;
+
+  --paper-50: #faf5ec;
+  --paper-100: #f4ece0;
+  --paper-200: #e8dcc8;
+  --paper-300: #d9cbb2;
+  --paper-grid: rgba(98, 128, 148, 0.22);
+  --paper-rule: rgba(92, 134, 178, 0.28);
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.042'/%3E%3C/svg%3E");
+
+  --ink-900: #211e1b;
+  --ink-700: #46413b;
+  --ink-500: #666058;
+
+  --chalk-100: #f0ece2;
+  --chalk-200: #cfc9bc;
+  --chalk-400: #9f998d;
+
+  --vermilion-800: #a83118;
+  --vermilion-700: #b93418;
+  --vermilion-600: #c73c1f;
+  --vermilion-500: #d94626;
+  --vermilion-400: #eb5f3f;
+  --vermilion-300: #f58266;
+  --emerald-700: #0e6f46;
+  --emerald-400: #3fd497;
+  --amber-400: #f4bc4f;
+
+  /* Layer 2: Semantic */
+  --bg-desk: var(--mat-900);
+  --bg-card-paper: var(--paper-100);
+  --bg-card-paper-alt: var(--paper-50);
+  --bg-terminal: #14161a;
+
+  --fg-chalk: var(--chalk-100);
+  --fg-chalk-muted: var(--chalk-200);
+  --fg-ink: var(--ink-900);
+  --fg-ink-soft: var(--ink-700);
+  --fg-ink-muted: var(--ink-500);
+
+  --accent: var(--vermilion-600);
+  --accent-strong: var(--vermilion-800);
+  --accent-bright: var(--vermilion-400);
+
+  --ok: var(--emerald-400);
+  --ok-ink: var(--emerald-700);
+  --warn: var(--amber-400);
+
+  /* Layer 3: Component Metrics */
+  --rail-w: 56px;
+  --hero-lamp-wash: radial-gradient(ellipse 68% 58% at 28% 8%, rgba(250, 245, 236, 0.08), transparent 58%);
+  --hero-bounce-wash: radial-gradient(ellipse 56% 48% at 50% 50%, rgba(199, 60, 31, 0.14), transparent 72%);
+  --hero-vignette: radial-gradient(ellipse 92% 88% at 50% 45%, transparent 48%, rgba(0, 0, 0, 0.46) 100%);
+  --shadow-notebook:
+    0 34px 74px -22px rgba(0, 0, 0, 0.78),
+    0 10px 24px -6px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 250, 240, 0.3),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.34);
+  --shadow-window:
+    0 26px 52px -18px rgba(0, 0, 0, 0.72),
+    0 4px 12px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-paper-leaves:
+    0 2px 0 var(--paper-200),
+    0 4px 0 var(--paper-300),
+    0 6px 2px rgba(0, 0, 0, 0.26);
+  --shadow-keycap:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.36);
+
+  --z-rail: 20;
+  --z-nav: 40;
+
+  color-scheme: dark;
+}

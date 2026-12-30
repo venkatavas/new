@@ -1,0 +1,16 @@
+{
+  "name": "Parsha Venkata Vas — Software Engineer",
+  "short_name": "Parsha PV",
+  "description": "Engineering Field Notebook portfolio of Parsha Venkata Vas — Python, Java, FHIR R4, and full-stack systems.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1f1e",
+  "theme_color": "#1e1f1e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
