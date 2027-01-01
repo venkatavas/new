@@ -1,12 +1,10 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, MotionConfig } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
 import {
   capabilityLanes,
   education,
   experience,
   flagshipProjects,
-  profile,
 } from './modules/portfolio/content'
 import { parsePipelineMode, type PipelineMode } from './modules/pipelineSim/machine'
 import { MaskingTape, StampRail } from './components/DeskArtwork'
@@ -16,6 +14,7 @@ import { HeroNotebook } from './components/HeroNotebook'
 import { ArtifactWindows } from './components/ArtifactWindows'
 import { FieldLabSheet } from './components/FieldLabSheet'
 import { ClosingNotebook } from './components/ClosingNotebook'
+import { CommandPalette } from './components/CommandPalette'
 
 const CaseStudyDrawer = lazy(() =>
   import('./components/CaseStudyDrawer').then((m) => ({ default: m.CaseStudyDrawer })),
@@ -122,6 +121,7 @@ function IndexCard({
 export function App() {
   const heroStageRef = useRef<HTMLElement>(null)
   const [pipelineMode, setPipelineMode] = useState<PipelineMode>(() => readInitialParams().mode)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [activeSlug, setActiveSlug] = useState<string | null>(() => {
     const slug = readInitialParams().caseSlug
     return slug && flagshipProjects.some((p) => p.slug === slug) ? slug : null
@@ -162,6 +162,26 @@ export function App() {
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  // Stealth Cmd+K / Ctrl+K / bare "/" quick-index shortcut (zero visible chrome when closed)
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((v) => !v)
+        return
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !activeSlug && !paletteOpen) {
+        const el = e.target as HTMLElement | null
+        const tag = el?.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return
+        e.preventDefault()
+        setPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeSlug, paletteOpen])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -244,15 +264,6 @@ export function App() {
                   Field <em className="italic text-[#eb5f3f]">index cards</em>
                 </h2>
               </div>
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#f0ece2]/30 px-4 font-mono text-xs text-[#f0ece2] transition-colors hover:border-[#eb5f3f] hover:text-[#f58266] [@media(pointer:coarse)]:min-h-[44px]"
-              >
-                <span>Full Resume PDF</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-7">
@@ -325,6 +336,13 @@ export function App() {
           </Suspense>
         </DrawerErrorBoundary>
       )}
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onOpenProject={(slug) => setActiveSlug(slug)}
+        onModeChange={setPipelineMode}
+      />
     </MotionConfig>
   )
 }

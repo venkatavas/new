@@ -48,6 +48,24 @@ export function CaseStudyDrawer({
   const prevProject = currentIdx >= 0 ? allProjects[(currentIdx - 1 + allProjects.length) % allProjects.length] : null
   const nextProject = currentIdx >= 0 ? allProjects[(currentIdx + 1) % allProjects.length] : null
 
+  useEffect(() => {
+    if (!project) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (e.key === 'ArrowLeft' && prevProject) {
+        e.preventDefault()
+        onSelect(prevProject.slug)
+      } else if (e.key === 'ArrowRight' && nextProject) {
+        e.preventDefault()
+        onSelect(nextProject.slug)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [project, prevProject, nextProject, onSelect])
+
   return (
     <dialog
       ref={dialogRef}
@@ -174,6 +192,11 @@ export function CaseStudyDrawer({
                   ))}
                 </ul>
               </div>
+
+              <div className="rounded-[2px] border border-dashed border-[#c73c1f]/45 bg-canvas p-4">
+                <h3 className="font-mono text-xs text-accent">What I’d change next</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-secondary">{project.revisit}</p>
+              </div>
             </div>
           </div>
 
@@ -189,6 +212,10 @@ export function CaseStudyDrawer({
                 <span className="truncate">{prevProject.index} · {prevProject.title}</span>
               </button>
             ) : <span />}
+
+            <span className="hidden shrink-0 font-mono text-[11px] text-muted sm:inline" aria-hidden="true">
+              ← / →
+            </span>
 
             {nextProject && (
               <button

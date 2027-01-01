@@ -22,6 +22,7 @@ export interface ProjectItem {
   problem: string
   decisions: { title: string; detail: string }[]
   outcomes: string[]
+  revisit: string
   architecture: ArchitectureStep[]
 }
 
@@ -93,6 +94,8 @@ export const flagshipProjects: readonly ProjectItem[] = [
       'Flagged 29 critical wards and 59.7% female illiteracy rate inside the Khammam sample dataset.',
       'Exported HTML, JSON, Markdown, and CSV reports alongside per-dataset backup folders.',
     ],
+    revisit:
+      'Add async per-dataset streaming and cache repeated Groq briefs by input hash so unchanged re-runs skip redundant API calls.',
     architecture: [
       { id: 'ingest', label: 'Ingestion', sublabel: '5 CSV datasets', detail: 'Reads 5 raw governance CSVs and validates column schemas.' },
       { id: 'clean', label: 'Cleaning', sublabel: 'Null & dedup audit', detail: 'Removes duplicates, checks missing values, and stores clean copies.' },
@@ -135,6 +138,8 @@ export const flagshipProjects: readonly ProjectItem[] = [
       'Synchronized cached clinical queries cleanly with TanStack Query.',
       'Validated core client paths with Jest and React Testing Library suites.',
     ],
+    revisit:
+      'Proxy OAuth tokens through an HttpOnly server session and extend scheduling conflict checks to recurring slot rules.',
     architecture: [
       { id: 'ui', label: 'Clinical UI', sublabel: 'Next.js 15', detail: 'Four typed views covering Patients, Scheduling, Clinical ops, and Billing.' },
       { id: 'query', label: 'Query Cache', sublabel: 'TanStack Query', detail: 'Coordinates optimistic reads, stale invalidation, and error handling.' },
@@ -177,6 +182,8 @@ export const flagshipProjects: readonly ProjectItem[] = [
       'Blocks unsafe script tags and inline event handlers before DOM mount.',
       'Supports KaTeX math, callouts, and keyboard-accessible drag-and-drop uploads.',
     ],
+    revisit:
+      'Move unified() parsing into a Web Worker so documents near the 300 KB cap never contend with main-thread input.',
     architecture: [
       { id: 'upload', label: 'Input Guard', sublabel: '300 KB · FileReader', detail: 'Enforces 300 KB limit and cancels stale FileReader races.' },
       { id: 'registry', label: 'Plugin Registry', sublabel: 'GFM · KaTeX', detail: 'Shares one plugin config between screen and clipboard export.' },
@@ -213,6 +220,8 @@ export const flagshipProjects: readonly ProjectItem[] = [
       'Stabilized conversational flows between React UI, Flask APIs, and MongoDB.',
       'Improved fault visibility across happy-path and malformed-input test runs.',
     ],
+    revisit:
+      'Add rate limiting, correlation IDs across Flask and MongoDB logs, and contract tests covering error envelopes.',
     architecture: [
       { id: 'client', label: 'React UI', sublabel: 'Chat client', detail: 'Renders session messages, loading indicators, and error prompts.' },
       { id: 'flask', label: 'Flask API', sublabel: 'REST routes', detail: 'Coordinates chat dispatch and normalizes JSON response shapes.' },
@@ -248,6 +257,8 @@ export const flagshipProjects: readonly ProjectItem[] = [
       'Separated public browsing, authenticated review posting, and admin actions cleanly.',
       'Validated API behavior across integration tests before delivery.',
     ],
+    revisit:
+      'Centralize Spring Security method guards, paginate review lists, and add MongoDB indexes on lookup keys.',
     architecture: [
       { id: 'react', label: 'React Client', sublabel: 'Catalog & reviews', detail: 'Surfaces movie views and role-aware editing controls.' },
       { id: 'spring', label: 'Spring Boot', sublabel: 'REST controllers', detail: 'Exposes catalog, auth, and review endpoints.' },
@@ -278,16 +289,16 @@ export const experience: readonly ExperienceEntry[] = [
     role: 'Software Developer Intern',
     org: 'Multiplier AI',
     summary:
-      'Built and validated Python REST APIs, automated operational workflows reducing manual effort by 40%, and ran SQL validation, log analysis, defect reproduction, root-cause investigation, and integration/regression testing across SDLC phases.',
-    tags: ['Python', 'REST APIs', 'SQL', '-40% effort'],
+      'Built and validated Python REST APIs, automated operational workflows, and ran SQL validation, log analysis, defect reproduction, root-cause investigation, and integration/regression testing across SDLC phases.',
+    tags: ['Python', 'REST APIs', 'SQL'],
   },
   {
     period: 'May 2024 – Jun 2024',
     role: 'Summer Research Intern',
     org: 'Research Centre Imarat (RCI), DRDO',
     summary:
-      'Built a standalone Python auditing tool checking 15+ critical system parameters through Windows Registry integration, validated across multiple environments.',
-    tags: ['Python', 'Windows Registry', '15+ params'],
+      'Built a standalone Python system-auditing tool integrated with the Windows Registry, validated across multiple lab environments.',
+    tags: ['Python', 'Windows Registry'],
   },
 ] as const
 
@@ -296,8 +307,8 @@ export const education = {
   degree: 'B.Tech in Information Technology',
   school: 'Gokaraju Rangaraju Institute of Technology',
   summary:
-    'CGPA 7.9/10 with no active backlogs. Coordinated 15-member teams for college events and sustainability initiatives; secured sponsorships exceeding INR 25,000.',
-  tags: ['CGPA 7.9/10', '15-member teams', 'INR 25,000+ sponsorships'],
+    'No active backlogs. Coordinated 15-member teams for college events and sustainability initiatives; secured sponsorships exceeding INR 25,000.',
+  tags: ['15-member teams', 'INR 25,000+ sponsorships'],
 } as const
 
 export const capabilityLanes: readonly CapabilityLane[] = [

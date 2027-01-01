@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { ArrowDownRight, Download } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, Download } from 'lucide-react'
 import { profile } from '../modules/portfolio/content'
 import heroInkSketch from '../assets/hero-ink-sketch.png'
 import { TiltCard } from './TiltCard'
@@ -19,6 +19,12 @@ const PACKET_PINGS = [
   'CACHE HIT',
   'RETRY 1/3',
   'SQL PASS',
+] as const
+
+const WORKING_NOTES = [
+  { idx: '01', title: 'Boundaries first', body: 'Validate input shape at the edge before touching state or storage.' },
+  { idx: '02', title: 'Calm failure paths', body: 'Ship a clear fallback or explicit error before the happy path.' },
+  { idx: '03', title: 'Test what breaks', body: 'Check empty, malformed, and boundary inputs — not only ideal runs.' },
 ] as const
 
 const STAMP_STATES = [
@@ -50,6 +56,7 @@ export function HeroNotebook() {
   const deskOpacity = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 0.86])
 
   const [idx, setIdx] = useState(0)
+  const [pageFlipped, setPageFlipped] = useState(false)
   const [stampIdx, setStampIdx] = useState(0)
   const [stampPulse, setStampPulse] = useState(0)
   const [pings, setPings] = useState<Ping[]>([])
@@ -146,147 +153,198 @@ export function HeroNotebook() {
 
             {/* Archival Top Folio Strip */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#c73c1f]/24 pb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[#a83118]">
-              <span>Backend Systems</span>
+              <span>{pageFlipped ? 'Notes · How I work' : 'Backend Systems'}</span>
               <span className="rounded-full border border-[#0e6f46]/35 bg-[#0e6f46]/10 px-2.5 py-0.5 text-[11px] normal-case tracking-normal font-medium text-[#0e6f46]">
                 ● Open to full-time roles
               </span>
             </div>
 
-            {/* Balanced 2-Column Open Spread: Refined Name + Thesis (left) | Full 4:3 Interactive Ink Workbench (right) */}
-            <div className="relative z-10 grid grid-cols-1 items-center gap-3 py-3 sm:gap-6 sm:py-6 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8">
-              <div className="flex flex-col gap-2 sm:gap-3">
-                {/* Refined Notebook Signature & Role */}
-                <div className="flex flex-col gap-1">
-                  <p className="font-display-serif text-[clamp(1.8rem,2.8vw,2.35rem)] leading-none tracking-[-0.02em] text-[#211e1b]">
-                    Parsha <em className="italic text-[#b93418]">Venkata</em> Vas
-                  </p>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#666058]">
-                    Software Engineer · India
-                  </p>
-                </div>
-
-                {/* Clear 3-Second Interactive Thesis Statement */}
-                <h1 className="mt-1 font-display-serif text-[clamp(2.5rem,4.9vw,4.15rem)] leading-[0.98] tracking-[-0.025em] text-[#211e1b] text-balance">
-                  Software built so it{' '}
-                  <motion.button
-                    type="button"
-                    onClick={cyclePhrase}
-                    whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-                    title="Tap to cycle principle"
-                    className="inline-grid cursor-pointer items-baseline text-left italic text-[#b93418] transition-colors hover:text-[#8e2813]"
-                  >
-                    {/* Zero-CLS invisible sizer holding widest phrase */}
-                    <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
-                      stays reliable
-                    </span>
-                    <motion.span
-                      key={THESIS_PHRASES[idx]}
-                      aria-live="polite"
-                      initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                      className="col-start-1 row-start-1"
-                    >
-                      {THESIS_PHRASES[idx]}
-                    </motion.span>
-                    <motion.svg
-                      key={`wave-${idx}`}
-                      viewBox="0 0 180 10"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="col-start-1 row-start-2 h-[7px] w-full text-[#c73c1f]/75"
-                      aria-hidden="true"
-                      initial={reduceMotion ? false : { pathLength: 0.3, opacity: 0.5 }}
-                      animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.32 }}
-                    >
-                      <path
-                        d="M1 6 Q12 1, 23 6 T45 6 T67 6 T89 6 T111 6 T133 6 T155 6 L179 5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </motion.svg>
-                  </motion.button>
-                </h1>
-
-                {/* Bio moved cleanly inside left column for spacious editorial rhythm */}
-                <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[#46413b] sm:text-[15px]">
-                  Interned at <strong className="font-semibold text-[#211e1b]">Multiplier AI</strong> (−40% manual ops) and <strong className="font-semibold text-[#211e1b]">RCI, DRDO</strong> (15+ Windows Registry checks). B.Tech IT, 2025.
-                </p>
-
-                {/* Primary CTAs */}
-                <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5">
-                  <motion.a
-                    href="#workbench"
-                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[#c73c1f] px-3.5 text-sm font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118] sm:px-5"
-                  >
-                    <span>Open workbench</span>
-                    <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                  </motion.a>
-                  <motion.a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#211e1b]/32 bg-[#faf5ec]/92 px-3 font-mono text-xs font-medium text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118] sm:px-4"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Resume PDF</span>
-                  </motion.a>
-                </div>
-              </div>
-
-              {/* Elevated 4:3 Interactive Vermilion Ink Workbench filling the right side of the open spread */}
-              <div className="relative flex flex-col items-center justify-center">
-                <button
-                  type="button"
-                  onPointerDown={handleSketchTap}
-                  aria-label="Send a test packet ping through the notebook illustration"
-                  className="group relative w-full max-w-[300px] cursor-pointer rounded-[14px] p-1 text-left transition-colors hover:bg-[#c73c1f]/[0.035] focus-visible:outline-[#a83118] sm:max-w-[440px] lg:max-w-full"
+            <AnimatePresence mode="wait">
+              {pageFlipped ? (
+                <motion.div
+                  key="notes-page"
+                  initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, x: -14 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 flex flex-1 flex-col justify-center gap-5 py-6 sm:py-8"
                 >
-                  <motion.img
-                    key={sketchBump}
-                    src={heroInkSketch}
-                    alt=""
-                    aria-hidden="true"
-                    width={920}
-                    height={669}
-                    initial={sketchBump === 0 ? { opacity: 0, y: 10 } : { scale: 0.975, rotate: -0.6 }}
-                    animate={{ opacity: 0.96, y: 0, scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                    className="pointer-events-none block h-auto w-full select-none"
-                  />
-
-                  {/* Floating monospace packet pings emitted on click/tap (desktop + mobile) */}
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <AnimatePresence>
-                      {pings.map((p) => (
-                        <motion.span
-                          key={p.id}
-                          initial={{ opacity: 1, y: 0, scale: 0.85 }}
-                          animate={{ opacity: 0, y: -44, scale: 1.05 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ left: Math.max(16, p.x - 36), top: Math.max(8, p.y - 14) }}
-                          className={`absolute rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold shadow-sm whitespace-nowrap ${
-                            p.special
-                              ? 'border-[#0e6f46]/55 bg-[#0e6f46] text-[#faf5ec]'
-                              : 'border-[#b93418]/45 bg-[#faf5ec]/95 text-[#a83118]'
-                          }`}
-                        >
-                          {p.label}
-                        </motion.span>
-                      ))}
-                    </AnimatePresence>
+                  <div>
+                    <h2 className="font-display-serif text-[clamp(2.1rem,4vw,3.1rem)] leading-none text-[#211e1b]">
+                      How I <em className="italic text-[#b93418]">build</em>
+                    </h2>
+                    <p className="mt-2 max-w-[48ch] text-sm text-[#46413b]">
+                      Three habits that keep backend code calm when real inputs get messy.
+                    </p>
                   </div>
-                </button>
-              </div>
-            </div>
+
+                  <dl className="grid grid-cols-1 gap-4 border-y border-[#c73c1f]/22 py-5 sm:grid-cols-3 sm:gap-6">
+                    {WORKING_NOTES.map((note) => (
+                      <div key={note.idx} className="flex flex-col gap-1">
+                        <dt className="font-mono text-xs text-[#a83118]">
+                          <span className="mr-1.5 tabular-nums text-[#666058]">{note.idx}</span>
+                          <span className="font-semibold text-[#211e1b]">{note.title}</span>
+                        </dt>
+                        <dd className="text-sm leading-relaxed text-[#46413b]">{note.body}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setPageFlipped(false)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-[#a83118] hover:text-[#211e1b]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Back to cover</span>
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="cover-page"
+                  initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, x: 12 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 grid grid-cols-1 items-center gap-3 py-3 sm:gap-6 sm:py-6 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8"
+                >
+                  <div className="flex flex-col gap-2 sm:gap-3">
+                    {/* Refined Notebook Signature & Role */}
+                    <div className="flex flex-col gap-1">
+                      <p className="font-display-serif text-[clamp(1.8rem,2.8vw,2.35rem)] leading-none tracking-[-0.02em] text-[#211e1b]">
+                        Parsha <em className="italic text-[#b93418]">Venkata</em> Vas
+                      </p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#666058]">
+                        Software Engineer · India
+                      </p>
+                    </div>
+
+                    {/* Clear 3-Second Interactive Thesis Statement */}
+                    <h1 className="mt-1 font-display-serif text-[clamp(2.5rem,4.9vw,4.15rem)] leading-[0.98] tracking-[-0.025em] text-[#211e1b] text-balance">
+                      Software built so it{' '}
+                      <motion.button
+                        type="button"
+                        onClick={cyclePhrase}
+                        whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+                        title="Tap to cycle principle"
+                        className="inline-grid cursor-pointer items-baseline text-left italic text-[#b93418] transition-colors hover:text-[#8e2813]"
+                      >
+                        {/* Zero-CLS invisible sizer holding widest phrase */}
+                        <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+                          stays reliable
+                        </span>
+                        <motion.span
+                          key={THESIS_PHRASES[idx]}
+                          aria-live="polite"
+                          initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                          className="col-start-1 row-start-1"
+                        >
+                          {THESIS_PHRASES[idx]}
+                        </motion.span>
+                        <motion.svg
+                          key={`wave-${idx}`}
+                          viewBox="0 0 180 10"
+                          fill="none"
+                          preserveAspectRatio="none"
+                          className="col-start-1 row-start-2 h-[7px] w-full text-[#c73c1f]/75"
+                          aria-hidden="true"
+                          initial={reduceMotion ? false : { pathLength: 0.3, opacity: 0.5 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{ duration: 0.32 }}
+                        >
+                          <path
+                            d="M1 6 Q12 1, 23 6 T45 6 T67 6 T89 6 T111 6 T133 6 T155 6 L179 5"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                          />
+                        </motion.svg>
+                      </motion.button>
+                    </h1>
+
+                    {/* Deduplicated plain-language intro (metrics live once in Proof) */}
+                    <p className="mt-2 max-w-[40ch] text-sm leading-relaxed text-[#46413b] sm:text-[15px]">
+                      Backend-focused engineer building Python and Java APIs, healthcare workflows, and reliable automation.
+                    </p>
+
+                    {/* Primary CTAs */}
+                    <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5">
+                      <motion.a
+                        href="#workbench"
+                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                        className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[#c73c1f] px-3.5 text-sm font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118] sm:px-5"
+                      >
+                        <span>Open workbench</span>
+                        <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                      </motion.a>
+                      <motion.a
+                        href={profile.resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                        className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#211e1b]/32 bg-[#faf5ec]/92 px-3 font-mono text-xs font-medium text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118] sm:px-4"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Resume PDF</span>
+                      </motion.a>
+                    </div>
+                  </div>
+
+                  {/* Elevated 4:3 Interactive Vermilion Ink Workbench filling the right side of the open spread */}
+                  <div className="relative flex flex-col items-center justify-center">
+                    <button
+                      type="button"
+                      onPointerDown={handleSketchTap}
+                      aria-label="Send a test packet ping through the notebook illustration"
+                      className="group relative w-full max-w-[300px] cursor-pointer rounded-[14px] p-1 text-left transition-colors hover:bg-[#c73c1f]/[0.035] focus-visible:outline-[#a83118] sm:max-w-[440px] lg:max-w-full"
+                    >
+                      <motion.img
+                        key={sketchBump}
+                        src={heroInkSketch}
+                        alt=""
+                        aria-hidden="true"
+                        width={920}
+                        height={669}
+                        initial={sketchBump === 0 ? { opacity: 0, y: 10 } : { scale: 0.975, rotate: -0.6 }}
+                        animate={{ opacity: 0.96, y: 0, scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                        className="pointer-events-none block h-auto w-full select-none"
+                      />
+
+                      {/* Floating monospace packet pings emitted on click/tap (desktop + mobile) */}
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <AnimatePresence>
+                          {pings.map((p) => (
+                            <motion.span
+                              key={p.id}
+                              initial={{ opacity: 1, y: 0, scale: 0.85 }}
+                              animate={{ opacity: 0, y: -44, scale: 1.05 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                              style={{ left: Math.max(16, p.x - 36), top: Math.max(8, p.y - 14) }}
+                              className={`absolute rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold shadow-sm whitespace-nowrap ${
+                                p.special
+                                  ? 'border-[#0e6f46]/55 bg-[#0e6f46] text-[#faf5ec]'
+                                  : 'border-[#b93418]/45 bg-[#faf5ec]/95 text-[#a83118]'
+                              }`}
+                            >
+                              {p.label}
+                            </motion.span>
+                          ))}
+                        </AnimatePresence>
+                      </div>
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Quiet Footer Line + Clickable PV Inspection Stamp with tactile ink-ring pulse */}
-            <div className="relative z-10 flex items-center justify-end gap-3 border-t border-[#211e1b]/12 pt-2.5 sm:pt-3">
+            <div className="relative z-10 flex items-center justify-end gap-3 border-t border-[#211e1b]/12 pt-2.5 pr-8 sm:pr-10 sm:pt-3">
               <div className="relative h-[64px] w-[64px] shrink-0 sm:h-[74px] sm:w-[74px]">
                 <AnimatePresence>
                   {stampPulse > 0 && !reduceMotion && (
@@ -317,6 +375,25 @@ export function HeroNotebook() {
                 </motion.button>
               </div>
             </div>
+
+            {/* Playful folded corner dog-ear page flip (tactile, zero label clutter) */}
+            <motion.button
+              type="button"
+              onClick={() => setPageFlipped((f) => !f)}
+              aria-expanded={pageFlipped}
+              aria-label={pageFlipped ? 'Flip back to cover' : 'Flip page to how I build'}
+              title={pageFlipped ? 'Flip back to cover' : 'Flip page'}
+              whileHover={reduceMotion ? undefined : { scale: 1.18 }}
+              whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+              style={{
+                transformOrigin: '100% 100%',
+                clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
+                backgroundImage: pageFlipped
+                  ? 'linear-gradient(135deg, #b93418 0%, #c73c1f 58%, #e4d6c0 58%, #d2c1a7 100%)'
+                  : 'linear-gradient(135deg, transparent 48%, rgba(33,30,27,0.14) 50%, #dfd2bc 51%, #ebe0cc 100%)',
+              }}
+              className="absolute right-0 bottom-0 z-20 h-10 w-10 cursor-pointer shadow-[-3px_-3px_8px_rgba(33,30,27,0.12)] sm:h-11 sm:w-11"
+            />
           </div>
           </div>
         </div>
