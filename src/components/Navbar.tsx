@@ -154,12 +154,19 @@ export function Navbar() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-nav)] flex justify-center px-3 pt-4 sm:pt-5">
+      {/* Subtle scroll scrim behind floating pill so cream headings never clash with the dock */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#161716]/80 via-[#161716]/32 to-transparent transition-opacity duration-300 ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
       {/* Compact Sculptural Floating Pill Dock (zero heavy full-width bar) */}
       <motion.div
         initial={{ y: -8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={`pointer-events-auto relative flex max-w-full items-center gap-1 overflow-visible rounded-full border p-1.5 transition-shadow duration-300 backdrop-blur-md ${
+        className={`pointer-events-auto relative z-10 flex max-w-full items-center gap-1 overflow-visible rounded-full border p-1.5 transition-shadow duration-300 backdrop-blur-md ${
           scrolled
             ? 'border-[#f4ece0]/22 bg-[#161716]/90 shadow-[0_18px_42px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]'
             : 'border-[#f4ece0]/14 bg-[#181918]/78 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)]'

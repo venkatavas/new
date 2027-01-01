@@ -339,7 +339,7 @@ export function ArtifactWindows({
             <div className="window-shadow overflow-hidden rounded-[18px] border-[5px] border-[#f4ece0] bg-[#181a1f] ring-1 ring-inset ring-black/25">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#22252b] px-4 py-2.5">
                 <span className="font-mono text-[11px] text-[#cfc9bc]">
-                  markdown-renderer · 300 KB cap
+                  markdown-renderer<span className="hidden sm:inline"> · 300 KB cap</span>
                 </span>
                 <div className="flex gap-1">
                   <button

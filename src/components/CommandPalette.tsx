@@ -38,6 +38,10 @@ export function CommandPalette({
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
+  const shortcutLabel = useMemo(() => {
+    if (typeof navigator === 'undefined') return 'Ctrl+K / /'
+    return /Mac|iPhone|iPad|iPod/i.test(navigator.platform) ? '⌘K / /' : 'Ctrl+K / /'
+  }, [])
 
   const clearCopyTimer = () => {
     if (copyTimerRef.current !== null) {
@@ -234,6 +238,11 @@ export function CommandPalette({
               <input
                 ref={inputRef}
                 type="text"
+                role="combobox"
+                aria-expanded={open}
+                aria-controls="palette-listbox"
+                aria-autocomplete="list"
+                aria-activedescendant={filtered[activeIndex] ? `cmd-${filtered[activeIndex].id}` : undefined}
                 value={query}
                 onChange={(e) => {
                   const next = e.target.value
@@ -255,48 +264,52 @@ export function CommandPalette({
               </button>
             </div>
 
-            <div ref={listRef} className="palette-scroll max-h-[54vh] overflow-y-auto p-2" role="listbox" aria-label="Commands">
+            <div id="palette-listbox" ref={listRef} className="palette-scroll max-h-[50vh] overflow-y-auto px-2 pt-2 pb-3" role="listbox" aria-label="Commands">
               {grouped.length === 0 ? (
                 <p className="px-3 py-6 text-center font-mono text-xs text-[#666058]">
                   No match for “{query}”.
                 </p>
               ) : (
-                grouped.map((group) => (
-                  <div key={group.name} className="mb-1.5 last:mb-0">
-                    <div className="px-3 pt-2 pb-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#666058] uppercase">
-                      {group.name}
+                grouped.map((group) => {
+                  const groupId = `palette-group-${group.name.toLowerCase()}`
+                  return (
+                    <div key={group.name} role="group" aria-labelledby={groupId} className="mb-1.5 last:mb-0">
+                      <div id={groupId} className="px-3 pt-2 pb-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#666058] uppercase">
+                        {group.name}
+                      </div>
+                      {group.entries.map(({ item, flatIdx }) => {
+                        const selected = flatIdx === activeIndex
+                        return (
+                          <button
+                            key={item.id}
+                            id={`cmd-${item.id}`}
+                            data-flat-idx={flatIdx}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            onMouseEnter={() => setActiveIndex(flatIdx)}
+                            onClick={() => void item.run()}
+                            className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-3 text-left transition-colors ${
+                              selected ? 'bg-[#211e1b] text-[#faf5ec]' : 'text-[#211e1b] hover:bg-[#211e1b]/6'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              {item.group === 'Projects' && <Layers className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                              {item.group === 'Pipeline' && <Play className="h-3.5 w-3.5 shrink-0 text-[#0e6f46]" aria-hidden="true" />}
+                              {item.group === 'Navigate' && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />}
+                              {item.id === 'act-copy' && <Copy className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                              {item.id === 'act-resume' && <FileText className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                              <span className="truncate text-sm font-medium">{item.label}</span>
+                            </span>
+                            <span className={`hidden shrink-0 font-mono text-[11px] sm:inline ${selected ? 'text-[#cfc9bc]' : 'text-[#666058]'}`}>
+                              {item.hint}
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
-                    {group.entries.map(({ item, flatIdx }) => {
-                      const selected = flatIdx === activeIndex
-                      return (
-                        <button
-                          key={item.id}
-                          data-flat-idx={flatIdx}
-                          type="button"
-                          role="option"
-                          aria-selected={selected}
-                          onMouseEnter={() => setActiveIndex(flatIdx)}
-                          onClick={() => void item.run()}
-                          className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-3 text-left transition-colors ${
-                            selected ? 'bg-[#211e1b] text-[#faf5ec]' : 'text-[#211e1b] hover:bg-[#211e1b]/6'
-                          }`}
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            {item.group === 'Projects' && <Layers className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                            {item.group === 'Pipeline' && <Play className="h-3.5 w-3.5 shrink-0 text-[#0e6f46]" aria-hidden="true" />}
-                            {item.group === 'Navigate' && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />}
-                            {item.id === 'act-copy' && <Copy className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                            {item.id === 'act-resume' && <FileText className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                            <span className="truncate text-sm font-medium">{item.label}</span>
-                          </span>
-                          <span className={`shrink-0 font-mono text-[11px] ${selected ? 'text-[#cfc9bc]' : 'text-[#666058]'}`}>
-                            {item.hint}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
 
@@ -304,7 +317,7 @@ export function CommandPalette({
               <span role="status" aria-live="polite">
                 {notice ?? '↑↓ select · Enter run · Esc close'}
               </span>
-              <span>Cmd+K / /</span>
+              <span className="hidden sm:inline">{shortcutLabel}</span>
             </div>
           </motion.div>
         </motion.div>
