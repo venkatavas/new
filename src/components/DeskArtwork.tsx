@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 
 /* Woodblock-style engineering stamp tiles down left & right rails */
 const STAMP_GLYPHS: readonly { label: string; invert?: boolean; path: ReactNode }[] = [
@@ -94,8 +94,9 @@ const STAMP_GLYPHS: readonly { label: string; invert?: boolean; path: ReactNode 
 export function StampRail({ side }: { side: 'left' | 'right' }) {
   const reduceMotion = useReducedMotion()
   const { scrollY } = useScroll()
-  // Smooth 0.45x opposite-direction scroll parallax wrapping seamlessly per 384px cycle
-  const y = useTransform(scrollY, (v) => {
+  // Weighted mechanical flywheel spring so stamp rails glide smoothly across mouse-wheel notches
+  const smoothScroll = useSpring(scrollY, { stiffness: 140, damping: 24, mass: 0.4 })
+  const y = useTransform(smoothScroll, (v) => {
     if (reduceMotion) return 0
     const cycle = 384
     const shift = (v * 0.45) % cycle

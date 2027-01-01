@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowUpRight, Check, Copy, Download, Mail } from 'lucide-react'
 import { profile } from '../modules/portfolio/content'
 import { copyText } from '../modules/clipboard/copyText'
@@ -32,6 +32,13 @@ const COLOPHON_LINES = [
 
 export function ClosingNotebook() {
   const reduceMotion = useReducedMotion()
+  const footerRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  })
+  const cardY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [32, 0])
+  const cardScale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.97, 1])
   const [checked, setChecked] = useState<boolean[]>([true, false, false])
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>('idle')
   const [quipIdx, setQuipIdx] = useState(0)
@@ -75,6 +82,7 @@ export function ClosingNotebook() {
   return (
     <footer
       id="connect"
+      ref={footerRef}
       className="scroll-mt-24 relative w-full overflow-x-clip border-t border-[#f0ece2]/10 pt-14 pb-12 sm:pt-20 sm:pb-14"
       style={{
         backgroundImage:
@@ -97,11 +105,12 @@ export function ClosingNotebook() {
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-4 sm:px-8">
         <div className="relative mx-auto max-w-[820px]">
 
-        {/* Cream Rounded Closing Card — subtly tilts when all 3/3 match */}
+        {/* Cream Rounded Closing Card — lifts onto desk on scroll and tilts gently when 3/3 match */}
         <motion.div
+          style={{ y: cardY, scale: cardScale }}
           animate={reduceMotion ? undefined : { rotate: allMatched ? -0.9 : 0 }}
           transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-          className="paper-grain paper-leaves grid grid-cols-1 gap-7 rounded-[26px] bg-[#f4ece0] p-7 text-[#211e1b] shadow-[0_28px_62px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.82)] md:grid-cols-12 md:items-center sm:p-9"
+          className="paper-grain paper-leaves grid grid-cols-1 gap-7 rounded-[26px] bg-[#f4ece0] p-7 text-[#211e1b] shadow-[0_28px_62px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.82)] will-change-transform md:grid-cols-12 md:items-center sm:p-9"
         >
           {/* Left Human Checklist + Direct Actions */}
           <div className="flex flex-col gap-4 md:col-span-6">

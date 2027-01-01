@@ -72,35 +72,39 @@ export function Navbar() {
   }, [])
 
   useEffect(() => {
-    const ids: SectionId[] = ['workbench', 'pipeline', 'notes']
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null)
+    const sections = (['workbench', 'pipeline', 'notes', 'connect'] as const)
+      .map((id) => ({ id, el: document.getElementById(id) }))
+      .filter((s): s is { id: SectionId | 'connect'; el: HTMLElement } => s.el !== null)
     if (sections.length === 0) return
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target.id) {
-          setActiveId(visible.target.id as SectionId)
-        }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25] },
-    )
-    sections.forEach((s) => obs.observe(s))
-
-    function onScroll() {
+    function updateActive() {
       const y = window.scrollY
       setScrolled(y > 60)
-      if (y < 260) setActiveId(null)
+      if (y < 240) {
+        setActiveId(null)
+        return
+      }
+      // Pick the last section whose top crossed the upper reading line (works accurately on instant & smooth scrolls)
+      const marker = y + window.innerHeight * 0.34
+      let current: SectionId | null = null
+      for (const s of sections) {
+        if (s.el.offsetTop <= marker) {
+          current = s.id === 'connect' ? null : s.id
+        }
+      }
+      // At very bottom of page, clear section pill so Connect trigger owns focus
+      if (y + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+        current = null
+      }
+      setActiveId(current)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
+
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive, { passive: true })
+    updateActive()
     return () => {
-      obs.disconnect()
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
     }
   }, [])
 

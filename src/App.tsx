@@ -297,7 +297,16 @@ export function App() {
             </div>
 
             {/* Calm Editorial Core Stack Ledger */}
-            <div className="mt-12 border-t border-[#f0ece2]/16 pt-7">
+            <div className="mt-12 pt-7 relative">
+              <motion.div
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformOrigin: '0% 50%' }}
+                className="absolute inset-x-0 top-0 h-px bg-[#f0ece2]/16"
+              />
               <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-[#9f998d] uppercase">
                 <span>Core Stack</span>
               </div>

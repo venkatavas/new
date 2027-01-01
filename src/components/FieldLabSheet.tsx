@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { flagshipProjects } from '../modules/portfolio/content'
 import {
   PIPELINE_MODE_ORDER,
@@ -29,6 +29,14 @@ export function FieldLabSheet({
   onOpenProject,
 }: FieldLabSheetProps) {
   const reduceMotion = useReducedMotion()
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sheetRef,
+    offset: ['start end', 'center center'],
+  })
+  const sheetY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [34, 0])
+  const sheetScale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.975, 1])
+  const traceScale = useTransform(scrollYProgress, [0.15, 0.92], reduceMotion ? [1, 1] : [0, 1])
   const [selectedStageId, setSelectedStageId] = useState<string>('insights')
   const spec = PIPELINE_MODES[pipelineMode]
   const rtgsArch = flagshipProjects.find((p) => p.slug === 'rtgs-governance-analytics')?.architecture ?? []
@@ -75,8 +83,12 @@ export function FieldLabSheet({
         ))}
       </div>
 
-      {/* Relocated Live RTGS 5-Agent Schematic Sheet */}
-      <div className="leather-cover relative rounded-[22px] p-[8px] pb-[14px] sm:rounded-[26px] sm:p-[10px] sm:pb-[16px]">
+      {/* Relocated Live RTGS 5-Agent Schematic Sheet (slides & scales gently onto the desk on scroll) */}
+      <motion.div
+        ref={sheetRef}
+        style={{ y: sheetY, scale: sheetScale }}
+        className="leather-cover relative rounded-[22px] p-[8px] pb-[14px] will-change-transform sm:rounded-[26px] sm:p-[10px] sm:pb-[16px]"
+      >
         <div className="paper-leaves rounded-[15px] sm:rounded-[18px]">
           <div className="graph-paper flex flex-col gap-5 rounded-[15px] p-6 text-[#211e1b] ring-1 ring-inset ring-[#211e1b]/8 sm:rounded-[18px] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,6 +131,14 @@ export function FieldLabSheet({
                   </button>
                 )
               })}
+            </div>
+
+            {/* Scroll-linked hairline trace running across the 5-stage pipeline */}
+            <div aria-hidden="true" className="h-[2px] w-full overflow-hidden rounded-full bg-[#c73c1f]/14">
+              <motion.div
+                style={{ scaleX: traceScale, transformOrigin: '0% 50%' }}
+                className="h-full w-full bg-[#c73c1f]/70"
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-5">
@@ -220,7 +240,7 @@ export function FieldLabSheet({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
