@@ -382,17 +382,17 @@ export function ArtifactWindows({
                   </span>
                 </div>
 
-                <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-white/10 bg-black/40 p-3.5 font-mono text-xs leading-relaxed">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-white/10 bg-black/40 p-3.5 font-mono text-[11px] leading-relaxed sm:text-xs">
                   {mdView === 'clean' ? (
                     <>
-                      <span className="text-[#3fd497]">✓ safe inline HTML for Word / Docs / Notion</span>
+                      <span className="text-[#3fd497]">✓ safe HTML for Word / Docs / Notion</span>
                       {'\n'}
-                      <span className="text-[#f0ece2]">{'<p style="font-size:15px">Summary ready</p>\n'}</span>
+                      <span className="text-[#f0ece2]">{'<p>Summary ready</p>\n'}</span>
                       <span className="text-[#9f998d]">{'<!-- stripped: <script>, onerror -->'}</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-[#f58266]">✕ untrusted AI output (blocked pre-mount)</span>
+                      <span className="text-[#f58266]">✕ untrusted AI output (blocked)</span>
                       {'\n'}
                       <span className="text-[#f0ece2]">{'<img src="x" onerror="alert(1)" />\n'}</span>
                       <span className="text-[#f58266]">{'<script>steal()</script>'}</span>

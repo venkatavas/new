@@ -389,7 +389,7 @@ export function ClosingNotebook() {
           whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           onClick={() => setQuipIdx((n) => (n + 1) % COLOPHON_LINES.length)}
           aria-label="Cycle footer terminal status"
-          className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[8px] px-2 text-center transition-colors hover:bg-white/[0.04] sm:text-left"
+          className="flex min-h-[44px] cursor-pointer flex-col items-center gap-2 rounded-[8px] px-2 text-center transition-colors hover:bg-white/[0.04] sm:flex-row sm:gap-3 sm:text-left"
         >
           <ChalkDoodle kind="terminal" className="h-9 w-9 shrink-0 opacity-85" />
           <div className="font-mono text-xs leading-relaxed text-[#cfc9bc]">

@@ -167,14 +167,14 @@ export function HeroNotebook() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, x: -14 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative z-10 flex flex-1 flex-col justify-center gap-5 py-6 sm:py-8"
+                  className="relative z-10 flex flex-1 flex-col justify-center gap-6 py-4 sm:py-6"
                 >
                   <div>
                     <h2 className="font-display-serif text-[clamp(2.1rem,4vw,3.1rem)] leading-none text-[#211e1b]">
                       How I <em className="italic text-[#b93418]">build</em>
                     </h2>
-                    <p className="mt-2 max-w-[48ch] text-sm text-[#46413b]">
-                      Three habits that keep backend code calm when real inputs get messy.
+                    <p className="mt-2 max-w-[54ch] text-sm text-[#46413b]">
+                      Three habits that keep backend systems calm under real-world traffic.
                     </p>
                   </div>
 
@@ -300,7 +300,7 @@ export function HeroNotebook() {
                       type="button"
                       onPointerDown={handleSketchTap}
                       aria-label="Send a test packet ping through the notebook illustration"
-                      className="group relative w-full max-w-[300px] cursor-pointer rounded-[14px] p-1 text-left transition-colors hover:bg-[#c73c1f]/[0.035] focus-visible:outline-[#a83118] sm:max-w-[440px] lg:max-w-full"
+                      className="group relative w-full max-w-[300px] cursor-pointer rounded-[14px] p-1 text-left transition-transform active:scale-[0.99] focus-visible:outline-[#a83118] sm:max-w-[440px] lg:max-w-full"
                     >
                       <motion.img
                         key={sketchBump}
@@ -392,7 +392,7 @@ export function HeroNotebook() {
                   ? 'linear-gradient(135deg, #b93418 0%, #c73c1f 58%, #e4d6c0 58%, #d2c1a7 100%)'
                   : 'linear-gradient(135deg, transparent 48%, rgba(33,30,27,0.14) 50%, #dfd2bc 51%, #ebe0cc 100%)',
               }}
-              className="absolute right-0 bottom-0 z-20 h-10 w-10 cursor-pointer shadow-[-3px_-3px_8px_rgba(33,30,27,0.12)] sm:h-11 sm:w-11"
+              className="absolute right-0 bottom-0 z-20 h-12 w-12 cursor-pointer shadow-[-3px_-3px_8px_rgba(33,30,27,0.12)]"
             />
           </div>
           </div>

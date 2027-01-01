@@ -88,7 +88,8 @@ export function Navbar() {
       const marker = y + window.innerHeight * 0.34
       let current: SectionId | null = null
       for (const s of sections) {
-        if (s.el.offsetTop <= marker) {
+        const top = s.el.getBoundingClientRect().top + y
+        if (top <= marker) {
           current = s.id === 'connect' ? null : s.id
         }
       }

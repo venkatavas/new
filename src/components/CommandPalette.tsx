@@ -12,9 +12,11 @@ interface CommandPaletteProps {
   onModeChange: (mode: PipelineMode) => void
 }
 
+type GroupName = 'Projects' | 'Pipeline' | 'Navigate' | 'Actions'
+
 interface CommandItem {
   id: string
-  group: 'Projects' | 'Pipeline' | 'Navigate' | 'Actions'
+  group: GroupName
   label: string
   hint: string
   run: () => void | Promise<void>
@@ -27,11 +29,22 @@ export function CommandPalette({
   onModeChange,
 }: CommandPaletteProps) {
   const reduceMotion = useReducedMotion()
+  const dialogRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const priorFocusRef = useRef<HTMLElement | null>(null)
+  const copyTimerRef = useRef<number | null>(null)
+  const openedAtRef = useRef<number>(0)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = null
+    }
+  }
 
   const items = useMemo<CommandItem[]>(() => {
     const projectItems: CommandItem[] = flagshipProjects.map((p) => ({
@@ -74,7 +87,9 @@ export function CommandPalette({
         run: async () => {
           const res = await copyText(profile.email)
           setNotice(res.ok ? `Copied ${profile.email}` : `Clipboard blocked — copy: ${profile.email}`)
-          window.setTimeout(() => {
+          clearCopyTimer()
+          copyTimerRef.current = window.setTimeout(() => {
+            copyTimerRef.current = null
             setNotice(null)
             onClose()
           }, 900)
@@ -106,15 +121,36 @@ export function CommandPalette({
     )
   }, [items, query])
 
+  const grouped = useMemo(() => {
+    const groups: { name: GroupName; entries: { item: CommandItem; flatIdx: number }[] }[] = []
+    filtered.forEach((item, flatIdx) => {
+      const last = groups[groups.length - 1]
+      if (last && last.name === item.group) {
+        last.entries.push({ item, flatIdx })
+      } else {
+        groups.push({ name: item.group, entries: [{ item, flatIdx }] })
+      }
+    })
+    return groups
+  }, [filtered])
+
   useEffect(() => {
     if (open) {
       priorFocusRef.current = document.activeElement as HTMLElement | null
+      openedAtRef.current = Date.now()
       setQuery('')
       setActiveIndex(0)
       setNotice(null)
-      window.requestAnimationFrame(() => inputRef.current?.focus())
-      return
+      const raf = window.requestAnimationFrame(() => {
+        inputRef.current?.focus()
+        setQuery('')
+      })
+      return () => {
+        window.cancelAnimationFrame(raf)
+        clearCopyTimer()
+      }
     }
+    clearCopyTimer()
     const prev = priorFocusRef.current
     if (prev && prev.isConnected) {
       prev.focus()
@@ -125,6 +161,12 @@ export function CommandPalette({
   useEffect(() => {
     setActiveIndex(0)
   }, [query])
+
+  useEffect(() => {
+    if (!open) return
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-flat-idx="${activeIndex}"]`)
+    el?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex, open])
 
   useEffect(() => {
     if (!open) return
@@ -141,6 +183,22 @@ export function CommandPalette({
       } else if (e.key === 'Enter' && filtered[activeIndex]) {
         e.preventDefault()
         void filtered[activeIndex].run()
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     window.addEventListener('keydown', onKey)
@@ -161,6 +219,7 @@ export function CommandPalette({
           className="fixed inset-0 z-[90] flex items-start justify-center bg-black/68 px-4 pt-[12vh] backdrop-blur-xs"
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Quick index"
@@ -176,7 +235,12 @@ export function CommandPalette({
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value
+                  // Ignore synthetic bare "/" carried over from the open shortcut keystroke
+                  if (next === '/' && Date.now() - openedAtRef.current < 120) return
+                  setQuery(next)
+                }}
                 placeholder="Jump to project, pipeline mode, or action..."
                 aria-label="Search quick index"
                 className="min-w-0 flex-1 bg-transparent font-mono text-sm text-[#211e1b] placeholder:text-[#666058] focus:outline-none"
@@ -191,40 +255,48 @@ export function CommandPalette({
               </button>
             </div>
 
-            <div className="max-h-[54vh] overflow-y-auto p-2" role="listbox" aria-label="Commands">
-              {filtered.length === 0 ? (
+            <div ref={listRef} className="palette-scroll max-h-[54vh] overflow-y-auto p-2" role="listbox" aria-label="Commands">
+              {grouped.length === 0 ? (
                 <p className="px-3 py-6 text-center font-mono text-xs text-[#666058]">
                   No match for “{query}”.
                 </p>
               ) : (
-                filtered.map((item, i) => {
-                  const selected = i === activeIndex
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onMouseEnter={() => setActiveIndex(i)}
-                      onClick={() => void item.run()}
-                      className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-3 text-left transition-colors ${
-                        selected ? 'bg-[#211e1b] text-[#faf5ec]' : 'text-[#211e1b] hover:bg-[#211e1b]/6'
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        {item.group === 'Projects' && <Layers className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                        {item.group === 'Pipeline' && <Play className="h-3.5 w-3.5 shrink-0 text-[#0e6f46]" aria-hidden="true" />}
-                        {item.group === 'Navigate' && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />}
-                        {item.id === 'act-copy' && <Copy className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                        {item.id === 'act-resume' && <FileText className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
-                        <span className="truncate text-sm font-medium">{item.label}</span>
-                      </span>
-                      <span className={`shrink-0 font-mono text-[11px] ${selected ? 'text-[#cfc9bc]' : 'text-[#666058]'}`}>
-                        {item.hint}
-                      </span>
-                    </button>
-                  )
-                })
+                grouped.map((group) => (
+                  <div key={group.name} className="mb-1.5 last:mb-0">
+                    <div className="px-3 pt-2 pb-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#666058] uppercase">
+                      {group.name}
+                    </div>
+                    {group.entries.map(({ item, flatIdx }) => {
+                      const selected = flatIdx === activeIndex
+                      return (
+                        <button
+                          key={item.id}
+                          data-flat-idx={flatIdx}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onMouseEnter={() => setActiveIndex(flatIdx)}
+                          onClick={() => void item.run()}
+                          className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-3 text-left transition-colors ${
+                            selected ? 'bg-[#211e1b] text-[#faf5ec]' : 'text-[#211e1b] hover:bg-[#211e1b]/6'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            {item.group === 'Projects' && <Layers className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                            {item.group === 'Pipeline' && <Play className="h-3.5 w-3.5 shrink-0 text-[#0e6f46]" aria-hidden="true" />}
+                            {item.group === 'Navigate' && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />}
+                            {item.id === 'act-copy' && <Copy className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                            {item.id === 'act-resume' && <FileText className="h-3.5 w-3.5 shrink-0 text-[#c73c1f]" aria-hidden="true" />}
+                            <span className="truncate text-sm font-medium">{item.label}</span>
+                          </span>
+                          <span className={`shrink-0 font-mono text-[11px] ${selected ? 'text-[#cfc9bc]' : 'text-[#666058]'}`}>
+                            {item.hint}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))
               )}
             </div>
 

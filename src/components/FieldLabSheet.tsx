@@ -111,7 +111,7 @@ export function FieldLabSheet({
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {PIPELINE_MODE_ORDER.map((id) => {
                 const item = PIPELINE_MODES[id]
                 const active = id === pipelineMode
@@ -121,7 +121,7 @@ export function FieldLabSheet({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onModeChange(id)}
-                    className={`keycap min-h-[40px] rounded-full border px-3.5 font-mono text-xs transition-colors [@media(pointer:coarse)]:min-h-[44px] ${
+                    className={`keycap min-h-[40px] whitespace-nowrap rounded-full border px-2 font-mono text-[11px] transition-colors sm:px-3.5 sm:text-xs [@media(pointer:coarse)]:min-h-[44px] ${
                       active
                         ? 'border-[#a83118] bg-[#c73c1f] text-[#faf5ec]'
                         : 'border-[#211e1b]/25 bg-[#faf5ec]/90 text-[#46413b] hover:border-[#c73c1f] hover:text-[#a83118]'

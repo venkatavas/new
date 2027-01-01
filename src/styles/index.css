@@ -22,6 +22,42 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(207, 201, 188, 0.28) #161716;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #161716;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(207, 201, 188, 0.26);
+    border: 2px solid #161716;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(235, 95, 63, 0.55);
+  }
+
+  .palette-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168, 49, 24, 0.34) #f4ece0;
+  }
+
+  .palette-scroll::-webkit-scrollbar-track {
+    background: #f4ece0;
+  }
+
+  .palette-scroll::-webkit-scrollbar-thumb {
+    background: rgba(168, 49, 24, 0.32);
+    border: 2px solid #f4ece0;
+    border-radius: 9999px;
   }
 
   body {

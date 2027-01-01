@@ -154,7 +154,7 @@ export function CaseStudyDrawer({
                   {project.architecture.map((step, i) => (
                     <li
                       key={step.id}
-                      className="rounded-[2px] border border-hairline bg-canvas p-3.5"
+                      className="rounded-[2px] border border-hairline bg-canvas p-3.5 last:odd:sm:col-span-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-medium text-chalk">{step.label}</span>
