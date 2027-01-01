@@ -109,8 +109,8 @@ export function StampRail({ side }: { side: 'left' | 'right' }) {
   return (
     <aside
       aria-hidden="true"
-      className={`rail-frame pointer-events-auto fixed top-0 bottom-0 z-[var(--z-rail)] hidden w-[var(--rail-w)] overflow-hidden opacity-55 transition-opacity hover:opacity-100 xl:block ${
-        side === 'left' ? 'left-0 border-r border-white/8' : 'right-0 border-l border-white/8'
+      className={`rail-frame pointer-events-auto fixed top-0 bottom-0 z-[var(--z-rail)] hidden w-[var(--rail-w)] overflow-hidden opacity-30 transition-opacity duration-300 hover:opacity-85 xl:block ${
+        side === 'left' ? 'left-0 border-r border-white/6' : 'right-0 border-l border-white/6'
       }`}
     >
       <motion.div

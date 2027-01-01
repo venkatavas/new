@@ -174,16 +174,6 @@ export function ClosingNotebook() {
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Email me</span>
               </a>
-
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-[8px] border border-[#211e1b]/22 bg-[#faf5ec]/85 px-2.5 font-mono text-xs text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118] sm:px-3"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Resume</span>
-              </a>
             </div>
 
             <p role="status" aria-live="polite" className="min-h-[1rem] font-mono text-[11px] text-[#a83118]">
@@ -192,7 +182,7 @@ export function ClosingNotebook() {
               {copyState === 'idle' && profile.email}
             </p>
 
-            <div className="flex items-center gap-4 font-mono text-xs text-[#46413b]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#46413b]">
               <a
                 href={profile.githubUrl}
                 target="_blank"
@@ -208,6 +198,15 @@ export function ClosingNotebook() {
                 className="inline-flex min-h-[36px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
               >
                 LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1 hover:text-[#a83118] [@media(pointer:coarse)]:min-h-[44px]"
+              >
+                <Download className="h-3 w-3" aria-hidden="true" />
+                <span>Resume</span>
               </a>
             </div>
           </div>

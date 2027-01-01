@@ -181,7 +181,7 @@ export function App() {
           <section
             id="top"
             ref={heroStageRef}
-            className="hero-desk-stage relative flex min-h-[100svh] flex-col justify-center overflow-x-clip px-4 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-12"
+            className="hero-desk-stage relative flex min-h-[100svh] flex-col justify-center overflow-x-clip px-3 pt-[76px] pb-6 sm:px-8 sm:pt-28 sm:pb-12"
           >
             {/* Fading millimeter drafting grid behind notebook */}
             <div aria-hidden="true" className="hero-blueprint-grid pointer-events-none absolute inset-0" />

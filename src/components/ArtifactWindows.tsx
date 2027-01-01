@@ -137,7 +137,7 @@ export function ArtifactWindows({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
                   {PIPELINE_MODE_ORDER.map((id) => {
                     const active = id === pipelineMode
                     return (
@@ -146,7 +146,7 @@ export function ArtifactWindows({
                         type="button"
                         aria-pressed={active}
                         onClick={() => onModeChange(id)}
-                        className={`keycap min-h-[34px] rounded-[6px] border px-2.5 font-mono text-xs transition-colors [@media(pointer:coarse)]:min-h-[44px] ${
+                        className={`keycap min-h-[36px] rounded-[6px] border px-2.5 font-mono text-xs transition-colors [@media(pointer:coarse)]:min-h-[44px] ${
                           active
                             ? 'border-[#3fd497] bg-[#3fd497]/15 text-[#f0ece2]'
                             : 'border-white/15 bg-white/5 text-[#cfc9bc] hover:border-white/35'
@@ -202,9 +202,9 @@ export function ArtifactWindows({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="View code for RTGS Governance Analytics"
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] px-2 font-mono text-xs text-[#cfc9bc] hover:text-[#f0ece2] [@media(pointer:coarse)]:min-h-[44px]"
+                      className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] border border-white/25 px-3 font-mono text-xs text-[#f0ece2] hover:border-[#eb5f3f] hover:text-[#f58266] [@media(pointer:coarse)]:min-h-[44px]"
                     >
-                      <span>Code</span>
+                      <span>View code</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
@@ -388,7 +388,7 @@ export function ArtifactWindows({
                       <span className="text-[#3fd497]">✓ safe inline HTML for Word / Docs / Notion</span>
                       {'\n'}
                       <span className="text-[#f0ece2]">{'<p style="font-size:15px">Summary ready</p>\n'}</span>
-                      <span className="text-[#9f998d]">{'<!-- stripped: <script> & onerror= -->'}</span>
+                      <span className="text-[#9f998d]">{'<!-- stripped: <script>, onerror -->'}</span>
                     </>
                   ) : (
                     <>

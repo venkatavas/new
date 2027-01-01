@@ -92,7 +92,7 @@ export function FieldLabSheet({
               <span
                 role="status"
                 aria-live="polite"
-                className="inline-flex items-center gap-2 rounded-full border border-[#c73c1f]/45 bg-[#faf5ec] px-3 py-1 font-mono text-xs text-[#a83118]"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#c73c1f]/45 bg-[#faf5ec] px-3 py-1.5 font-mono text-xs leading-snug text-[#a83118] sm:rounded-full sm:py-1"
               >
                 <span aria-hidden="true">{spec.glyph}</span>
                 <span>{spec.statusText}</span>
