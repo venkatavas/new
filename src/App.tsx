@@ -9,7 +9,7 @@ import {
   profile,
 } from './modules/portfolio/content'
 import { parsePipelineMode, type PipelineMode } from './modules/pipelineSim/machine'
-import { ChalkDoodle, MaskingTape, MobileScrollTrack, StampRail } from './components/DeskArtwork'
+import { MaskingTape, StampRail } from './components/DeskArtwork'
 import { Navbar } from './components/Navbar'
 import { ClickPulse } from './components/ClickPulse'
 import { HeroNotebook } from './components/HeroNotebook'
@@ -37,7 +37,7 @@ class DrawerErrorBoundary extends Component<{ children: ReactNode; onReset: () =
               this.setState({ hasError: false })
               this.props.onReset()
             }}
-            className="text-[#f58266] underline"
+            className="min-h-[44px] px-1 text-[#f58266] underline"
           >
             Dismiss
           </button>
@@ -92,7 +92,7 @@ function IndexCard({
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs tabular-nums text-[#a83118]">{period}</span>
         {/* Embossed archival specimen tab */}
-        <span className="shrink-0 whitespace-nowrap rounded-[4px] border border-[#211e1b]/18 bg-[#faf5ec]/92 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#46413b] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(33,30,27,0.12)]">
+        <span className="shrink-0 whitespace-nowrap rounded-[4px] border border-[#211e1b]/18 bg-[#faf5ec]/92 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#46413b] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(33,30,27,0.12)]">
           {specimenCode}
         </span>
       </div>
@@ -173,7 +173,6 @@ export function App() {
       <div className="desk-surface relative min-h-dvh xl:px-[var(--rail-w)]">
         <StampRail side="left" />
         <StampRail side="right" />
-        <MobileScrollTrack />
 
         <Navbar />
 
@@ -187,52 +186,17 @@ export function App() {
             {/* Fading millimeter drafting grid behind notebook */}
             <div aria-hidden="true" className="hero-blueprint-grid pointer-events-none absolute inset-0" />
 
-            {/* Subtle compass-rose arcs & corner crosshairs (pure inline SVG, outside center text) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1200 720"
-              preserveAspectRatio="xMidYMid slice"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            >
-              <circle cx="600" cy="360" r="390" fill="none" stroke="#f0ece2" strokeOpacity="0.06" strokeWidth="1" strokeDasharray="4 6" />
-              <circle cx="600" cy="360" r="490" fill="none" stroke="#f0ece2" strokeOpacity="0.045" strokeWidth="1" />
-              <line x1="60" y1="360" x2="1140" y2="360" stroke="#f0ece2" strokeOpacity="0.04" strokeWidth="1" />
-              <line x1="600" y1="24" x2="600" y2="696" stroke="#f0ece2" strokeOpacity="0.04" strokeWidth="1" />
-              <path d="M56 92 H80 M68 80 V104" stroke="#c73c1f" strokeOpacity="0.32" strokeWidth="1.2" />
-              <path d="M1120 92 H1144 M1132 80 V104" stroke="#c73c1f" strokeOpacity="0.32" strokeWidth="1.2" />
-              <path d="M56 664 H80 M68 652 V676" stroke="#c73c1f" strokeOpacity="0.32" strokeWidth="1.2" />
-              <path d="M1120 664 H1144 M1132 652 V676" stroke="#c73c1f" strokeOpacity="0.32" strokeWidth="1.2" />
-            </svg>
-
-            <ChalkDoodle
-              kind="breaker"
-              className="absolute left-6 top-28 hidden h-14 w-14 -rotate-6 opacity-55 xl:block"
-            />
-            <ChalkDoodle
-              kind="regtree"
-              className="absolute right-6 top-24 hidden h-14 w-14 rotate-6 opacity-55 xl:block"
-            />
-            <ChalkDoodle
-              kind="backoff"
-              className="absolute left-6 bottom-20 hidden h-14 w-14 rotate-3 opacity-45 2xl:block"
-            />
-            <ChalkDoodle
-              kind="packet"
-              className="absolute right-6 bottom-20 hidden h-14 w-14 -rotate-3 opacity-45 2xl:block"
-            />
-
             <div className="relative z-10 mx-auto w-full max-w-[1160px]">
               <HeroNotebook />
             </div>
 
-            {/* Subtle bottom drafting-mat coordinate strip + playable draggable desk chips */}
-            <div className="relative z-10 mx-auto mt-8 flex w-full max-w-[1060px] flex-wrap items-center justify-between gap-3 border-t border-[#f0ece2]/10 pt-3 font-mono text-[10px] tracking-[0.12em] text-[#9f998d]">
-              <span aria-hidden="true" className="hidden sm:inline">DRAFTING MAT · ENG-01</span>
-              <div className="flex flex-wrap items-center gap-2" aria-label="Draggable desk tags">
+            {/* Quiet desk tag strip — draggable physical chips on desktop, hidden on touch */}
+            <div className="relative z-10 mx-auto mt-6 hidden w-full max-w-[1060px] items-center justify-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[#9f998d] sm:flex">
+              <div className="flex flex-wrap items-center gap-2.5" aria-label="Draggable desk tags">
                 {[
-                  { label: 'PY 3.11+', accent: 'border-[#c73c1f]/55 text-[#f58266] bg-[#1e1614]/88' },
-                  { label: 'FHIR R4', accent: 'border-[#3fd497]/45 text-[#3fd497] bg-[#131d19]/88' },
-                  { label: '200 OK', accent: 'border-[#f4bc4f]/45 text-[#f4bc4f] bg-[#1d1912]/88' },
+                  { label: 'PY 3.11+', accent: 'border-[#c73c1f]/50 text-[#f58266] bg-[#1e1614]/88' },
+                  { label: 'FHIR R4', accent: 'border-[#3fd497]/40 text-[#3fd497] bg-[#131d19]/88' },
+                  { label: '200 OK', accent: 'border-[#f4bc4f]/40 text-[#f4bc4f] bg-[#1d1912]/88' },
                 ].map((tag, i) => (
                   <motion.span
                     key={tag.label}
@@ -242,13 +206,12 @@ export function App() {
                     dragMomentum={false}
                     whileHover={{ scale: 1.07, rotate: i % 2 === 0 ? -3 : 3 }}
                     whileDrag={{ scale: 1.12, rotate: i % 2 === 0 ? 4 : -4, zIndex: 30 }}
-                    className={`cursor-grab select-none rounded-full border px-2.5 py-1 text-[10px] tracking-[0.08em] shadow-md active:cursor-grabbing touch-none ${tag.accent}`}
+                    className={`cursor-grab select-none rounded-full border px-2.5 py-1 text-[11px] tracking-[0.08em] shadow-md active:cursor-grabbing ${tag.accent}`}
                   >
                     {tag.label}
                   </motion.span>
                 ))}
               </div>
-              <span aria-hidden="true" className="hidden sm:inline">SCROLL ↓</span>
             </div>
           </section>
 
@@ -274,7 +237,7 @@ export function App() {
           >
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-[#f58266] uppercase">
+                <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-[#f58266] uppercase">
                   Ch. 03 · Experience &amp; Toolkit
                 </p>
                 <h2 className="font-display-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-none text-[#f0ece2]">
@@ -292,7 +255,7 @@ export function App() {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-7">
               {experience.map((item, i) => (
                 <IndexCard
                   key={item.org}
@@ -303,7 +266,7 @@ export function App() {
                   subtitle={item.org}
                   summary={item.summary}
                   tags={item.tags}
-                  rotateClass={i === 0 ? '-rotate-[1.4deg]' : 'rotate-[1.2deg]'}
+                  rotateClass={i === 0 ? '-rotate-[0.45deg] md:-rotate-[1.4deg]' : 'rotate-[0.45deg] md:rotate-[1.2deg]'}
                   tapeRotateClass={i === 0 ? '-rotate-3' : 'rotate-2'}
                 />
               ))}
@@ -316,17 +279,16 @@ export function App() {
                 subtitle={education.school}
                 summary={education.summary}
                 tags={education.tags}
-                rotateClass="-rotate-[0.9deg]"
+                rotateClass="-rotate-[0.35deg] md:-rotate-[0.9deg]"
                 tapeRotateClass="rotate-4"
                 darkBadge
               />
             </div>
 
-            {/* Calm Editorial Core Stack Ledger (replaces 4 generic wordy SaaS boxes) */}
+            {/* Calm Editorial Core Stack Ledger */}
             <div className="mt-12 border-t border-[#f0ece2]/16 pt-7">
-              <div className="mb-4 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#9f998d] uppercase">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-[#9f998d] uppercase">
                 <span>Core Stack</span>
-                <span>4–5 essentials · details live in case studies</span>
               </div>
               <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
                 {capabilityLanes.map((lane) => (

@@ -23,10 +23,18 @@ const FIT_ITEMS = [
   },
 ] as const
 
+const COLOPHON_LINES = [
+  'React 19 · TypeScript · Tailwind',
+  '$ health -> 200 OK',
+  '$ fallback -> ready',
+  '$ coffee -> refilling',
+] as const
+
 export function ClosingNotebook() {
   const reduceMotion = useReducedMotion()
   const [checked, setChecked] = useState<boolean[]>([true, false, false])
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>('idle')
+  const [quipIdx, setQuipIdx] = useState(0)
   const timerRef = useRef<number | null>(null)
 
   const matchCount = checked.filter(Boolean).length
@@ -67,57 +75,27 @@ export function ClosingNotebook() {
   return (
     <footer
       id="connect"
-      className="relative w-full overflow-x-clip border-t border-[#f0ece2]/10 pt-14 pb-12 sm:pt-20 sm:pb-14"
+      className="scroll-mt-24 relative w-full overflow-x-clip border-t border-[#f0ece2]/10 pt-14 pb-12 sm:pt-20 sm:pb-14"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 68% 58% at 50% 88%, rgba(199, 60, 31, 0.14), transparent 68%), radial-gradient(ellipse 80% 50% at 50% 10%, rgba(250, 245, 236, 0.045), transparent 62%)',
+          'radial-gradient(ellipse 68% 58% at 50% 88%, rgba(199, 60, 31, 0.12), transparent 68%)',
       }}
     >
-      {/* Fading blueprint drafting grid behind closing spread */}
+      {/* Subtle fading grid behind closing spread */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(240, 236, 226, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(240, 236, 226, 0.04) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(240, 236, 226, 0.036) 1px, transparent 1px), linear-gradient(to bottom, rgba(240, 236, 226, 0.036) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
           maskImage: 'radial-gradient(ellipse 88% 85% at 50% 50%, black 22%, transparent 96%)',
           WebkitMaskImage: 'radial-gradient(ellipse 88% 85% at 50% 50%, black 22%, transparent 96%)',
         }}
       />
 
-      {/* Corner registration crosshairs & balanced wide-screen chalk doodles */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 420"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      >
-        <circle cx="600" cy="210" r="340" fill="none" stroke="#f0ece2" strokeOpacity="0.045" strokeWidth="1" strokeDasharray="4 6" />
-        <path d="M48 44 H72 M60 32 V56" stroke="#c73c1f" strokeOpacity="0.28" strokeWidth="1.2" />
-        <path d="M1128 44 H1152 M1140 32 V56" stroke="#c73c1f" strokeOpacity="0.28" strokeWidth="1.2" />
-        <path d="M48 376 H72 M60 364 V388" stroke="#c73c1f" strokeOpacity="0.28" strokeWidth="1.2" />
-        <path d="M1128 376 H1152 M1140 364 V388" stroke="#c73c1f" strokeOpacity="0.28" strokeWidth="1.2" />
-      </svg>
-
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-4 sm:px-8">
         <div className="relative mx-auto max-w-[820px]">
-          <ChalkDoodle
-            kind="packet"
-            className="pointer-events-none absolute -left-24 top-10 hidden h-16 w-16 -rotate-6 opacity-65 lg:block"
-          />
-          <ChalkDoodle
-            kind="git"
-            className="pointer-events-none absolute -left-20 bottom-14 hidden h-14 w-14 rotate-6 opacity-55 xl:block"
-          />
-          <ChalkDoodle
-            kind="breaker"
-            className="pointer-events-none absolute -right-24 top-16 hidden h-16 w-16 rotate-6 opacity-65 lg:block"
-          />
-          <ChalkDoodle
-            kind="regtree"
-            className="pointer-events-none absolute -right-20 bottom-12 hidden h-14 w-14 -rotate-6 opacity-55 xl:block"
-          />
 
         {/* Cream Rounded Closing Card — subtly tilts when all 3/3 match */}
         <motion.div
@@ -128,7 +106,7 @@ export function ClosingNotebook() {
           {/* Left Human Checklist + Direct Actions */}
           <div className="flex flex-col gap-4 md:col-span-6">
             <div>
-              <p className="mb-1.5 font-mono text-[10px] tracking-[0.12em] text-[#a83118] uppercase">
+              <p className="mb-1.5 font-mono text-[11px] tracking-[0.12em] text-[#a83118] uppercase">
                 Ch. 04 · Connect
               </p>
               <h2 className="font-display-serif text-4xl leading-none text-[#b93418] sm:text-5xl">
@@ -173,7 +151,7 @@ export function ClosingNotebook() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="keycap inline-flex min-h-[42px] items-center gap-2 rounded-[8px] border-2 border-[#b93418] bg-[#faf5ec] px-3.5 font-mono text-xs font-medium text-[#a83118] transition-colors hover:bg-[#f2e2cf]"
+                className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border-2 border-[#b93418] bg-[#faf5ec] px-3 font-mono text-xs font-medium text-[#a83118] transition-colors hover:bg-[#f2e2cf] sm:gap-2 sm:px-3.5"
               >
                 {copyState === 'copied' ? (
                   <>
@@ -191,7 +169,7 @@ export function ClosingNotebook() {
               <a
                 href={mailHref}
                 title={`Subject: ${mailSubject}`}
-                className="keycap inline-flex min-h-[42px] items-center gap-1.5 rounded-[8px] bg-[#c73c1f] px-4 text-xs font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118]"
+                className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-[#c73c1f] px-3.5 text-xs font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118] sm:px-4"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Email me</span>
@@ -201,7 +179,7 @@ export function ClosingNotebook() {
                 href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-1 rounded-[8px] border border-[#211e1b]/22 bg-[#faf5ec]/85 px-3 font-mono text-xs text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118]"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-[8px] border border-[#211e1b]/22 bg-[#faf5ec]/85 px-2.5 font-mono text-xs text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118] sm:px-3"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
@@ -236,9 +214,9 @@ export function ClosingNotebook() {
 
           {/* Right — Progressive Vermilion Ink System Story (wired directly to the 3 checkboxes!) */}
           <div className="flex flex-col gap-2 md:col-span-6">
-            <div className="dot-pad relative flex h-[276px] flex-col justify-between overflow-hidden rounded-[20px] border-[3px] border-[#c73c1f] p-4 ring-1 ring-inset ring-[#faf5ec]/75 sm:h-[296px] sm:p-5">
+            <div className="dot-pad relative flex h-[248px] flex-col justify-between overflow-hidden rounded-[20px] border-[3px] border-[#c73c1f] p-4 ring-1 ring-inset ring-[#faf5ec]/75 sm:h-[296px] sm:p-5">
               {/* Header status pill */}
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.1em]">
+              <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.08em]">
                 <span className="text-[#a83118]">BUILD CHECK · {matchCount}/3</span>
                 <span
                   className={`rounded-full px-2 py-0.5 font-semibold transition-colors ${
@@ -249,7 +227,12 @@ export function ClosingNotebook() {
                         : 'bg-[#211e1b]/8 text-[#666058]'
                   }`}
                 >
-                  {allMatched ? 'READY TO SHIP ✓' : matchCount === 0 ? 'PICK ABOVE ←' : 'ASSEMBLING…'}
+                  {allMatched ? 'READY TO SHIP ✓' : matchCount === 0 ? (
+                    <>
+                      <span className="md:hidden">PICK ↑</span>
+                      <span className="hidden md:inline">PICK ←</span>
+                    </>
+                  ) : 'ASSEMBLING'}
                 </span>
               </div>
 
@@ -354,7 +337,7 @@ export function ClosingNotebook() {
                   <path d="M299 58 Q312 52 310 40" stroke="#0e6f46" strokeWidth="1.5" strokeLinecap="round" />
                 </motion.g>
 
-                {/* Tiny corner sparkles popping when 3/3 */}
+                {/* Celebratory ink-ring & corner sparkles popping when 3/3 */}
                 <motion.g
                   initial={false}
                   animate={{ opacity: allMatched ? 1 : 0, scale: allMatched ? 1 : 0.6 }}
@@ -363,6 +346,7 @@ export function ClosingNotebook() {
                 >
                   <path d="M174 26 V42 M166 34 H182" stroke="#b93418" strokeWidth="1.8" strokeLinecap="round" />
                   <path d="M62 36 V46 M57 41 H67" stroke="#0e6f46" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="174" cy="98" r="30" stroke="#0e6f46" strokeOpacity="0.35" strokeWidth="1.4" strokeDasharray="3 4" />
                 </motion.g>
               </svg>
 
@@ -378,9 +362,9 @@ export function ClosingNotebook() {
                     allMatched ? 'text-[#0e6f46]' : 'text-[#b93418]'
                   }`}
                 >
-                  {matchCount === 0 && 'Tick what matters to your team'}
-                  {matchCount === 1 && 'Good start — keep ticking.'}
-                  {matchCount === 2 && 'Almost there — one more.'}
+                  {matchCount === 0 && 'Select what matters'}
+                  {matchCount === 1 && '1 of 3 matched'}
+                  {matchCount === 2 && '2 of 3 matched'}
                   {matchCount === 3 && 'Sounds like a great fit — let’s talk.'}
                 </motion.p>
               </AnimatePresence>
@@ -390,52 +374,33 @@ export function ClosingNotebook() {
         </div>
       </div>
 
-      {/* Full-width calm vermilion engineering marquee (click smooth-scrolls to top) */}
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label="Scroll back to top"
-        className="footer-marquee group relative z-10 mt-14 block w-full overflow-hidden border-y border-[#c73c1f]/32 bg-[#161716]/78 py-3.5 text-left transition-colors hover:border-[#eb5f3f]/65 hover:bg-[#1a1817]/90"
-      >
-        <div className="footer-marquee-track flex w-max items-center gap-7 whitespace-nowrap font-mono text-xs tracking-[0.14em] text-[#cfc9bc]">
-          {[0, 1].map((dup) => (
-            <span key={dup} aria-hidden={dup === 1} className="flex items-center gap-7">
-              <span className="text-[#f58266] group-hover:text-[#faf5ec]">↑ BACK TO TOP</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>PYTHON 3.11+</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>REST APIS</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>FHIR R4</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>5-AGENT ETL</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>−40% MANUAL OPS</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>630+ WARDS</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>RCI DRDO</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>SPRING BOOT RBAC</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>REHYPE-SANITIZE</span>
-              <span className="text-[#c73c1f]">·</span>
-              <span>IST GMT +5:30</span>
-              <span className="text-[#c73c1f]">·</span>
-            </span>
-          ))}
-        </div>
-      </button>
-
-      {/* Clean framed closing colophon + full-name signature */}
-      <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1060px] flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-8">
-        <div className="flex items-center gap-3 text-center sm:text-left">
-          <ChalkDoodle kind="terminal" className="h-10 w-10 shrink-0 opacity-85" />
+      {/* Clean framed closing colophon + interactive terminal doodle + full-name signature */}
+      <div className="relative z-10 mx-auto mt-12 flex w-full max-w-[1060px] flex-col items-center justify-between gap-6 border-t border-[#f0ece2]/12 px-4 pt-8 sm:flex-row sm:px-8">
+        <motion.button
+          type="button"
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          onClick={() => setQuipIdx((n) => (n + 1) % COLOPHON_LINES.length)}
+          aria-label="Cycle footer terminal status"
+          className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[8px] px-2 text-center transition-colors hover:bg-white/[0.04] sm:text-left"
+        >
+          <ChalkDoodle kind="terminal" className="h-9 w-9 shrink-0 opacity-85" />
           <div className="font-mono text-xs leading-relaxed text-[#cfc9bc]">
-            <div className="text-[#f58266]">END OF FOLIO · 001</div>
-            <div className="text-[11px] text-[#9f998d]">React 19 · TypeScript · Tailwind · IST (GMT +5:30)</div>
+            <div className="text-[#f58266]">END OF FOLIO</div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={quipIdx}
+                aria-live="polite"
+                initial={reduceMotion ? false : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -3 }}
+                transition={{ duration: 0.14 }}
+                className="text-[11px] text-[#9f998d]"
+              >
+                {COLOPHON_LINES[quipIdx]}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </div>
+        </motion.button>
 
         <SignatureMark tone="dark" decorative />
 
@@ -443,7 +408,7 @@ export function ClosingNotebook() {
           <span>© {new Date().getFullYear()} {profile.name}</span>
           <a
             href="#top"
-            className="text-[#f58266] transition-colors hover:text-[#faf5ec]"
+            className="inline-flex min-h-[44px] items-center text-[#f58266] transition-colors hover:text-[#faf5ec] sm:min-h-[32px]"
           >
             Return to cover ↑
           </a>

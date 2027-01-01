@@ -178,7 +178,7 @@ export function Navbar() {
           aria-label="Parsha Venkata Vas home"
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.92 }}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#eb5f3f] transition-colors hover:bg-white/8 hover:text-[#faf5ec] sm:h-9 sm:w-9"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#eb5f3f] transition-colors hover:bg-white/8 hover:text-[#faf5ec] sm:h-9 sm:w-9"
         >
           <PVChop className="h-6 w-7 text-[10px]" />
         </motion.a>
@@ -199,7 +199,7 @@ export function Navbar() {
                 onFocus={() => setHoveredId(item.id)}
                 onBlur={() => setHoveredId((prev) => (prev === item.id ? null : prev))}
                 aria-current={active ? 'location' : undefined}
-                className={`relative inline-flex min-h-[40px] items-center rounded-full px-3 font-mono text-xs whitespace-nowrap transition-colors sm:min-h-[36px] sm:px-3.5 ${
+                className={`relative inline-flex min-h-[44px] items-center rounded-full px-2.5 font-mono text-xs whitespace-nowrap transition-colors sm:min-h-[36px] sm:px-3.5 ${
                   active ? 'text-[#faf5ec]' : 'text-[#cfc9bc] hover:text-[#faf5ec]'
                 }`}
               >
@@ -244,7 +244,7 @@ export function Navbar() {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.93 }}
             onClick={() => setConnectOpen((v) => !v)}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 font-mono text-xs font-semibold transition-colors sm:min-h-[36px] sm:px-4 ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-xs font-semibold transition-colors sm:min-h-[36px] sm:px-4 ${
               connectOpen
                 ? 'bg-[#a83118] text-[#faf5ec]'
                 : 'bg-[#c73c1f] text-[#faf5ec] hover:bg-[#a83118]'
@@ -264,7 +264,7 @@ export function Navbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                className="absolute right-0 top-12 z-40 w-[290px] max-w-[calc(100vw-1.5rem)] rounded-[18px] border border-[#f4ece0]/20 bg-[#16171a]/96 p-3 shadow-[0_26px_54px_-12px_rgba(0,0,0,0.88)] backdrop-blur-md"
+                className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-[290px] max-w-[calc(100vw-1.5rem)] rounded-[18px] border border-[#f4ece0]/20 bg-[#16171a]/96 p-3 shadow-[0_26px_54px_-12px_rgba(0,0,0,0.88)] backdrop-blur-md"
               >
                 <div className="mb-2 flex items-center justify-between px-1 font-mono text-[11px] text-[#9f998d]">
                   <span className="inline-flex items-center gap-1.5">
@@ -278,7 +278,7 @@ export function Navbar() {
                   ref={copyBtnRef}
                   type="button"
                   onClick={handleCopyEmail}
-                  className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-[10px] border border-white/12 bg-[#1f2125] px-3 font-mono text-xs text-[#f0ece2] transition-colors hover:border-[#eb5f3f]"
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[10px] border border-white/12 bg-[#1f2125] px-3 font-mono text-xs text-[#f0ece2] transition-colors hover:border-[#eb5f3f]"
                 >
                   <span className="truncate">
                     {copied === 'copied'
@@ -302,7 +302,7 @@ export function Navbar() {
                 <div className="mt-2 grid grid-cols-3 gap-1.5">
                   <a
                     href={`mailto:${profile.email}`}
-                    className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
                   >
                     <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Email</span>
@@ -311,7 +311,7 @@ export function Navbar() {
                     href={profile.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     <span>GitHub</span>
@@ -320,7 +320,7 @@ export function Navbar() {
                     href={profile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-white/6 font-mono text-xs text-[#f0ece2] transition-colors hover:bg-[#c73c1f]"
                   >
                     <LinkedInIcon className="h-3.5 w-3.5" />
                     <span>LinkedIn</span>
@@ -331,7 +331,7 @@ export function Navbar() {
                   href={profile.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#f4ece0]/15 font-mono text-xs text-[#cfc9bc] transition-colors hover:border-[#eb5f3f] hover:text-[#faf5ec] sm:hidden"
+                  className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#f4ece0]/15 font-mono text-xs text-[#cfc9bc] transition-colors hover:border-[#eb5f3f] hover:text-[#faf5ec] sm:hidden"
                 >
                   <span>Open Resume PDF</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

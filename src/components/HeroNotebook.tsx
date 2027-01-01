@@ -51,6 +51,7 @@ export function HeroNotebook() {
 
   const [idx, setIdx] = useState(0)
   const [stampIdx, setStampIdx] = useState(0)
+  const [stampPulse, setStampPulse] = useState(0)
   const [pings, setPings] = useState<Ping[]>([])
   const [sketchBump, setSketchBump] = useState(0)
   const timersRef = useRef<Set<number>>(new Set())
@@ -69,6 +70,7 @@ export function HeroNotebook() {
 
   function cycleStamp() {
     setStampIdx((i) => (i + 1) % STAMP_STATES.length)
+    setStampPulse((n) => n + 1)
   }
 
   function handleSketchTap(e: React.PointerEvent<HTMLButtonElement>) {
@@ -100,36 +102,24 @@ export function HeroNotebook() {
         {/* Stacked Physical Backing Folios (Drafting board + Offset cream index sheet) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -rotate-[1.5deg] scale-[1.008] rounded-[22px] border border-[#f0ece2]/12 bg-[#141514] shadow-[0_38px_76px_-24px_rgba(0,0,0,0.88)] sm:translate-y-2.5 sm:rounded-[26px]"
+          className="pointer-events-none absolute inset-0 -rotate-[0.75deg] scale-[1.006] rounded-[22px] border border-[#f0ece2]/12 bg-[#141514] shadow-[0_38px_76px_-24px_rgba(0,0,0,0.88)] sm:-rotate-[1.5deg] sm:scale-[1.008] sm:translate-y-2.5 sm:rounded-[26px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rotate-[1deg] rounded-[20px] bg-[var(--paper-300)] shadow-[0_20px_40px_-16px_rgba(0,0,0,0.58)] ring-1 ring-[#211e1b]/22 sm:translate-x-2.5 sm:translate-y-2 sm:rounded-[24px]"
+          className="pointer-events-none absolute inset-0 rotate-[0.5deg] rounded-[20px] bg-[var(--paper-300)] shadow-[0_20px_40px_-16px_rgba(0,0,0,0.58)] ring-1 ring-[#211e1b]/22 sm:rotate-[1deg] sm:translate-x-2.5 sm:translate-y-2 sm:rounded-[24px]"
         />
-
-        {/* Top-right machined drafting scale peeking cleanly above cover */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-8 right-10 hidden h-9 w-56 flex-col justify-between rounded-t-[4px] border border-b-0 border-[#f0ece2]/24 bg-[#252624] px-3 pt-1.5 font-mono text-[10px] leading-none text-[#cfc9bc]/90 shadow-lg lg:flex"
-        >
-          <div className="flex w-full items-center justify-between">
-            <span>0</span>
-            <span>10</span>
-            <span>20</span>
-            <span>30</span>
-            <span>40mm</span>
-          </div>
-          <div
-            className="h-2 w-full opacity-45"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(to right, #f0ece2 0 1px, transparent 1px 10px)',
-            }}
-          />
-        </div>
 
         {/* Main Stitched Leather-Spined Field Cover Folio */}
         <div className="paper-leaves relative flex overflow-hidden rounded-[20px] shadow-[0_34px_74px_-22px_rgba(0,0,0,0.82)] sm:rounded-[24px]">
+          {/* Playful vermilion silk bookmark ribbon peeking from spine base */}
+          <motion.a
+            href="#workbench"
+            aria-label="Jump to workbench"
+            whileHover={reduceMotion ? undefined : { y: 4 }}
+            whileTap={reduceMotion ? undefined : { y: 7 }}
+            className="absolute bottom-0 left-[22px] z-20 hidden h-7 w-4 bg-gradient-to-b from-[#a83118] to-[#c73c1f] shadow-md sm:block"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)' }}
+          />
           {/* Vertical Vermilion Stitched Book Spine */}
           <div
             aria-hidden="true"
@@ -154,25 +144,16 @@ export function HeroNotebook() {
               <span className="h-[2px] w-2.5 bg-[#a83118]/40" />
             </div>
 
-            {/* Corner registration crosshairs */}
-            <svg viewBox="0 0 16 16" className="pointer-events-none absolute top-4 right-5 h-4 w-4 text-[#b93418]/45" aria-hidden="true">
-              <path d="M8 0 V16 M0 8 H16" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
-            <svg viewBox="0 0 16 16" className="pointer-events-none absolute bottom-4 right-5 h-4 w-4 text-[#b93418]/45" aria-hidden="true">
-              <path d="M8 0 V16 M0 8 H16" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
-
             {/* Archival Top Folio Strip */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#c73c1f]/28 pb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[#a83118]">
-              <span>Folio No. 001 · Backend Systems</span>
-              <span className="hidden sm:inline">Python · Java · Full-Stack</span>
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#c73c1f]/24 pb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[#a83118]">
+              <span>Backend Systems</span>
               <span className="rounded-full border border-[#0e6f46]/35 bg-[#0e6f46]/10 px-2.5 py-0.5 text-[11px] normal-case tracking-normal font-medium text-[#0e6f46]">
                 ● Open to full-time roles
               </span>
             </div>
 
             {/* Balanced 2-Column Open Spread: Refined Name + Thesis (left) | Full 4:3 Interactive Ink Workbench (right) */}
-            <div className="relative z-10 grid grid-cols-1 items-center gap-6 py-5 sm:py-6 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-4 py-4 sm:gap-6 sm:py-6 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8">
               <div className="flex flex-col gap-3">
                 {/* Refined Notebook Signature & Role */}
                 <div className="flex flex-col gap-1">
@@ -180,7 +161,7 @@ export function HeroNotebook() {
                     Parsha <em className="italic text-[#b93418]">Venkata</em> Vas
                   </p>
                   <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#666058]">
-                    Software Engineer · India (IST)
+                    Software Engineer · India
                   </p>
                 </div>
 
@@ -235,11 +216,11 @@ export function HeroNotebook() {
                 </p>
 
                 {/* Primary CTAs */}
-                <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5">
                   <motion.a
                     href="#workbench"
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[#c73c1f] px-5 text-sm font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118]"
+                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[#c73c1f] px-3.5 text-sm font-semibold text-[#faf5ec] transition-colors hover:bg-[#a83118] sm:px-5"
                   >
                     <span>Open workbench</span>
                     <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -249,7 +230,7 @@ export function HeroNotebook() {
                     target="_blank"
                     rel="noopener noreferrer"
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#211e1b]/32 bg-[#faf5ec]/92 px-4 font-mono text-xs font-medium text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118]"
+                    className="keycap inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#211e1b]/32 bg-[#faf5ec]/92 px-3 font-mono text-xs font-medium text-[#211e1b] transition-colors hover:border-[#b93418] hover:text-[#a83118] sm:px-4"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Resume PDF</span>
@@ -263,7 +244,7 @@ export function HeroNotebook() {
                   type="button"
                   onPointerDown={handleSketchTap}
                   aria-label="Send a test packet ping through the notebook illustration"
-                  className="group relative w-full max-w-[440px] cursor-pointer rounded-[12px] p-1 text-left focus-visible:outline-[#a83118] lg:max-w-full"
+                  className="group relative w-full max-w-[440px] cursor-pointer rounded-[14px] p-1 text-left transition-colors hover:bg-[#c73c1f]/[0.035] focus-visible:outline-[#a83118] lg:max-w-full"
                 >
                   <motion.img
                     key={sketchBump}
@@ -301,31 +282,40 @@ export function HeroNotebook() {
                     </AnimatePresence>
                   </div>
                 </button>
-
-                <span className="mt-1 font-mono text-[10px] tracking-[0.12em] text-[#a83118]/78">
-                  TAP ILLUSTRATION TO PING
-                </span>
               </div>
             </div>
 
-            {/* Bottom Interactive Metadata Bar + Clickable PV Inspection Stamp */}
-            <div className="relative z-10 flex items-center justify-between gap-3 border-t border-[#211e1b]/14 pt-3 font-mono text-[10px] tracking-[0.08em] text-[#666058]">
-              <span>CLICK THESIS · PING SKETCH · DRAG TAGS BELOW</span>
-
-              <motion.button
-                type="button"
-                onClick={cycleStamp}
-                whileHover={reduceMotion ? undefined : { scale: 1.05, rotate: -6 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.9, rotate: -14 }}
-                aria-label="Cycle inspection stamp"
-                className="flex h-16 w-16 shrink-0 -rotate-12 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-[#b93418]/60 bg-[#faf5ec]/80 text-center text-[#b93418] shadow-sm transition-colors hover:border-[#b93418] hover:bg-[#faf5ec] sm:h-[72px] sm:w-[72px]"
-              >
-                <span className="flex h-[84%] w-[84%] flex-col items-center justify-center rounded-full border border-dashed border-[#b93418]/45 leading-tight">
-                  <span className="text-[6px] tracking-[0.08em] sm:text-[6.5px]">{stamp.top}</span>
-                  <span className="font-bold text-xs tracking-normal sm:text-sm">{stamp.mid}</span>
-                  <span className="text-[6px] tracking-[0.06em] sm:text-[6.5px]">{stamp.bot}</span>
-                </span>
-              </motion.button>
+            {/* Quiet Footer Line + Clickable PV Inspection Stamp with tactile ink-ring pulse */}
+            <div className="relative z-10 flex items-center justify-end gap-3 border-t border-[#211e1b]/12 pt-3">
+              <div className="relative h-[72px] w-[72px] shrink-0">
+                <AnimatePresence>
+                  {stampPulse > 0 && !reduceMotion && (
+                    <motion.span
+                      key={stampPulse}
+                      aria-hidden="true"
+                      initial={{ scale: 0.85, opacity: 0.6 }}
+                      animate={{ scale: 1.48, opacity: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#b93418]"
+                    />
+                  )}
+                </AnimatePresence>
+                <motion.button
+                  type="button"
+                  onClick={cycleStamp}
+                  whileHover={reduceMotion ? undefined : { scale: 1.06, rotate: -6 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: -16 }}
+                  aria-label="Cycle inspection stamp"
+                  className="relative flex h-full w-full -rotate-12 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-[#b93418]/60 bg-[#faf5ec]/85 text-center font-mono text-[#b93418] shadow-sm transition-colors hover:border-[#b93418] hover:bg-[#faf5ec]"
+                >
+                  <span className="flex h-[84%] w-[84%] flex-col items-center justify-center rounded-full border border-dashed border-[#b93418]/45 leading-tight">
+                    <span className="text-[7px] tracking-[0.04em]">{stamp.top}</span>
+                    <span className="font-bold text-sm tracking-normal">{stamp.mid}</span>
+                    <span className="text-[7px] tracking-[0.04em]">{stamp.bot}</span>
+                  </span>
+                </motion.button>
+              </div>
             </div>
           </div>
         </div>

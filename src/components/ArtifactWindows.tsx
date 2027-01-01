@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowUpRight, Play } from 'lucide-react'
 import {
@@ -8,7 +8,7 @@ import {
   type PipelineMode,
 } from '../modules/pipelineSim/machine'
 import { flagshipProjects, secondaryBuilds, type ProjectItem } from '../modules/portfolio/content'
-import { ChalkDoodle, PaperClip } from './DeskArtwork'
+import { PaperClip } from './DeskArtwork'
 import { TiltCard } from './TiltCard'
 
 interface ArtifactWindowsProps {
@@ -29,18 +29,28 @@ export function ArtifactWindows({
   onOpenProject,
 }: ArtifactWindowsProps) {
   const reduceMotion = useReducedMotion()
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
   const matRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({
     target: matRef,
     offset: ['start end', 'end start'],
   })
-  // Multi-plane drafting-mat depth: floating torn notes peel faster than software windows
-  const noteOneY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [36, -34])
-  const noteOneR = useTransform(scrollYProgress, [0, 1], reduceMotion ? [2.2, 2.2] : [4.2, -1.2])
-  const noteTwoY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [42, -38])
-  const noteTwoR = useTransform(scrollYProgress, [0, 1], reduceMotion ? [-2.6, -2.6] : [-4.5, 1.4])
-  const leftPlaneY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [20, -16])
-  const rightPlaneY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [30, -24])
+  const enableDrift = !reduceMotion && isDesktop
+  // Multi-plane drafting-mat depth on desktop only; crisp flat alignment on tablet/mobile
+  const noteOneY = useTransform(scrollYProgress, [0, 1], enableDrift ? [32, -30] : [0, 0])
+  const noteOneR = useTransform(scrollYProgress, [0, 1], enableDrift ? [3.6, -1] : [0, 0])
+  const noteTwoY = useTransform(scrollYProgress, [0, 1], enableDrift ? [36, -32] : [0, 0])
+  const noteTwoR = useTransform(scrollYProgress, [0, 1], enableDrift ? [-3.8, 1.2] : [0, 0])
+  const leftPlaneY = useTransform(scrollYProgress, [0, 1], enableDrift ? [18, -14] : [0, 0])
+  const rightPlaneY = useTransform(scrollYProgress, [0, 1], enableDrift ? [26, -20] : [0, 0])
 
   const [ehrMode, setEhrMode] = useState<'demo' | 'sandbox'>('demo')
   const [mdView, setMdView] = useState<'clean' | 'raw'>('clean')
@@ -63,7 +73,7 @@ export function ArtifactWindows({
       id="workbench"
       ref={matRef}
       aria-label="Interactive project workbench"
-      className="scroll-mt-24 relative mx-auto w-full max-w-[1180px] px-4 py-16 sm:px-8 sm:py-24"
+      className="scroll-mt-24 relative mx-auto w-full max-w-[1180px] overflow-x-clip px-4 py-12 sm:px-8 sm:py-24"
     >
       {/* Numbered craft cutting-mat grid backdrop with crisp registration crosshairs */}
       <div
@@ -85,19 +95,18 @@ export function ArtifactWindows({
       </div>
 
       {/* Section header */}
-      <div className="relative z-10 mb-12 flex flex-wrap items-center justify-between gap-4">
+      <div className="relative z-10 mb-10 flex flex-wrap items-center justify-between gap-4 sm:mb-12">
         <div>
-          <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-[#f58266] uppercase">
+          <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-[#f58266] uppercase">
             Ch. 01 · Shipped Builds
           </p>
           <h2 className="font-display-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-none text-[#f0ece2]">
             On the <em className="italic text-[#eb5f3f]">cutting mat</em>
           </h2>
           <p className="mt-2 font-mono text-xs text-[#cfc9bc]">
-            Five shipped builds. Toggle modes inline; click any card for architecture notes.
+            Five shipped builds. Click any card for notes.
           </p>
         </div>
-        <ChalkDoodle kind="backoff" className="hidden h-14 w-14 sm:block" />
       </div>
 
       {/* BAND 1 — RTGS Terminal + Torn Note + EHR Tablet */}
@@ -154,7 +163,7 @@ export function ArtifactWindows({
                     <div key={m.key}>
                       <div className="text-xs text-[#9f998d]">{m.label === 'Critical wards' ? 'Critical' : m.label}</div>
                       <div
-                        className={`text-base font-semibold tabular-nums ${
+                        className={`text-sm font-semibold tabular-nums whitespace-nowrap sm:text-base ${
                           m.key === 'critical'
                             ? 'text-[#f58266]'
                             : m.key === 'runtime'
@@ -210,14 +219,13 @@ export function ArtifactWindows({
           style={{ y: noteOneY, rotate: noteOneR }}
           className="relative flex flex-col items-center md:order-3 md:col-span-2 lg:order-none lg:col-span-2"
         >
-          <ChalkDoodle kind="git" className="mb-3 hidden h-12 w-12 lg:block" />
           <div className="scrap-shadow relative">
             {/* Miniature vermilion push-pin */}
             <span
               aria-hidden="true"
               className="absolute top-2.5 left-1/2 z-20 h-3 w-3 -translate-x-1/2 rounded-full bg-gradient-to-br from-[#eb5f3f] to-[#8e2813] shadow-[0_2px_4px_rgba(0,0,0,0.45)] ring-1 ring-[#faf5ec]/40"
             />
-            <div className="ruled-scrap w-full max-w-[210px] px-6 py-7 pt-8 text-[#211e1b]">
+            <div className="ruled-scrap w-full max-w-[210px] px-5 py-5 pt-7 text-[#211e1b] sm:px-6 sm:py-7 sm:pt-8">
               <p className="font-display-serif text-3xl leading-[1.02]">
                 Fail soft,
                 <br />
@@ -231,7 +239,7 @@ export function ArtifactWindows({
         <motion.div style={{ y: rightPlaneY }} className="md:order-2 md:col-span-1 lg:order-none lg:col-span-5">
           <TiltCard baseRotate={1.9} maxTilt={5.5} glareTone="light">
             <div className="window-shadow overflow-hidden rounded-[18px] border-[5px] border-[#f4ece0] bg-[#faf7f2] text-[#211e1b] ring-1 ring-inset ring-[#211e1b]/10">
-              <div className="flex items-center justify-between border-b border-[#211e1b]/10 bg-[#eee4d4] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#211e1b]/10 bg-[#eee4d4] px-4 py-2.5">
                 <span className="font-mono text-[11px] font-medium text-[#46413b]">
                   FHIR R4 · Oracle Health
                 </span>
@@ -286,7 +294,7 @@ export function ArtifactWindows({
                         <span className="font-medium text-[#211e1b]">{row.label}</span>
                       </div>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${
                           row.ok ? 'bg-[#0e6f46]/12 text-[#0e6f46]' : 'bg-[#c73c1f]/12 text-[#a83118]'
                         }`}
                       >
@@ -323,15 +331,8 @@ export function ArtifactWindows({
         </motion.div>
       </div>
 
-      {/* Center Backend-Native Chalk Marginalia Spacer */}
-      <div className="relative z-10 my-10 flex items-center justify-around sm:my-14" aria-hidden="true">
-        <ChalkDoodle kind="breaker" className="h-12 w-12 -rotate-3 opacity-72" />
-        <ChalkDoodle kind="json" className="h-12 w-12 rotate-2 opacity-72" />
-        <ChalkDoodle kind="regtree" className="hidden h-12 w-12 -rotate-2 opacity-72 sm:block" />
-      </div>
-
       {/* BAND 2 — Markdown Sanitizer + Kraft Paperclip Note + Support / RBAC */}
-      <div className="relative z-10 grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
+      <div className="relative z-10 mt-10 grid grid-cols-1 items-center gap-8 sm:mt-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
         {/* 03 · Markdown Renderer */}
         <motion.div style={{ y: leftPlaneY }} className="md:col-span-1 lg:col-span-6">
           <TiltCard baseRotate={-1.5} maxTilt={5.2}>
@@ -432,7 +433,7 @@ export function ArtifactWindows({
         >
           <div className="scrap-shadow relative">
             <PaperClip className="absolute -top-5 left-4 z-20" />
-            <div className="kraft-scrap w-full max-w-[205px] px-6 py-7 text-[#211e1b]">
+            <div className="kraft-scrap w-full max-w-[205px] px-5 py-5 text-[#211e1b] sm:px-6 sm:py-7">
               <p className="font-display-serif text-3xl leading-[1.02]">
                 Sanitize
                 <br />
@@ -478,7 +479,7 @@ export function ArtifactWindows({
                 >
                   Open case study →
                 </button>
-                <span className="rounded-full border border-white/14 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#9f998d]">
+                <span className="rounded-full border border-white/14 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-[#9f998d]">
                   Private repo
                 </span>
               </div>
@@ -521,7 +522,7 @@ export function ArtifactWindows({
                 >
                   Open case study →
                 </button>
-                <span className="rounded-full border border-[#211e1b]/16 bg-[#e6dccb]/70 px-2 py-0.5 font-mono text-[10px] text-[#46413b]">
+                <span className="rounded-full border border-[#211e1b]/16 bg-[#e6dccb]/70 px-2 py-0.5 font-mono text-[11px] text-[#46413b]">
                   Private repo
                 </span>
               </div>
@@ -540,8 +541,8 @@ export function ArtifactWindows({
             target="_blank"
             rel="noopener noreferrer"
             title={item.summary}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#f4ece0]/85 bg-[#25272b] px-4 text-xs text-[#f0ece2] shadow-lg transition-transform hover:-translate-y-1 hover:rotate-0 hover:border-[#eb5f3f] ${
-              i % 2 === 0 ? '-rotate-[1.2deg]' : 'rotate-[1.4deg]'
+            className={`inline-flex min-h-[44px] max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-2xl border-2 border-[#f4ece0]/85 bg-[#25272b] px-4 py-2 text-center text-xs text-[#f0ece2] shadow-lg transition-transform hover:-translate-y-1 hover:rotate-0 hover:border-[#eb5f3f] sm:rounded-full sm:py-0 ${
+              i % 2 === 0 ? 'rotate-0 sm:-rotate-[1.2deg]' : 'rotate-0 sm:rotate-[1.4deg]'
             }`}
           >
             <span className="font-semibold">{item.title}</span>

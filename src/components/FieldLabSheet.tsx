@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { flagshipProjects, profile } from '../modules/portfolio/content'
+import { flagshipProjects } from '../modules/portfolio/content'
 import {
   PIPELINE_MODE_ORDER,
   PIPELINE_MODES,
@@ -42,24 +42,16 @@ export function FieldLabSheet({
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-[#f58266] uppercase">
+          <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-[#f58266] uppercase">
             Ch. 02 · Architecture &amp; Proof
           </p>
           <h2 className="font-display-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-none text-[#f0ece2]">
             Proof &amp; <em className="italic text-[#eb5f3f]">live pipeline</em>
           </h2>
           <p className="mt-2 font-mono text-xs text-[#cfc9bc]">
-            Verified numbers I can defend, plus an interactive walkthrough of the RTGS 5-agent ETL.
+            Verified numbers and an interactive RTGS 5-agent walkthrough.
           </p>
         </div>
-        <a
-          href={profile.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] items-center rounded-full border border-[#f0ece2]/30 px-4 font-mono text-xs text-[#f0ece2] transition-colors hover:border-[#eb5f3f] hover:text-[#f58266] [@media(pointer:coarse)]:min-h-[44px]"
-        >
-          Resume PDF ↗
-        </a>
       </div>
 
       {/* Relocated Proof Strip (4 crisp pinned receipt tiles settling onto desk on scroll) */}
@@ -135,20 +127,21 @@ export function FieldLabSheet({
                 const selected = stage.id === selectedStageId
                 const isInsights = stage.id === 'insights'
                 return (
-                  <button
+                  <motion.button
                     key={stage.id}
                     type="button"
                     aria-pressed={selected}
+                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                     onClick={() => setSelectedStageId(stage.id)}
-                    className={`flex cursor-pointer flex-col justify-between gap-2 rounded-[8px] border-2 p-3.5 text-left transition-all ${
+                    className={`flex min-h-[48px] cursor-pointer flex-row items-center gap-3 rounded-[8px] border-2 p-3 text-left transition-colors sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 sm:p-3.5 ${
                       selected
-                        ? 'border-[#b93418] bg-[#faf5ec] ring-2 ring-[#b93418]/25 -translate-y-0.5'
+                        ? 'border-[#b93418] bg-[#faf5ec] ring-2 ring-[#b93418]/25 sm:-translate-y-0.5'
                         : active
-                          ? 'border-[#c73c1f]/75 bg-[#faf5ec] shadow-sm hover:-translate-y-0.5'
+                          ? 'border-[#c73c1f]/75 bg-[#faf5ec] shadow-sm sm:hover:-translate-y-0.5'
                           : 'border-[#211e1b]/18 bg-[#efe5d4]/70 opacity-65 hover:opacity-90'
                     }`}
                   >
-                    <div className="flex items-center justify-between font-mono text-xs text-[#a83118]">
+                    <div className="flex shrink-0 items-center justify-between gap-1.5 font-mono text-xs text-[#a83118]">
                       <span className="tabular-nums">{stage.index}</span>
                       <span className="flex items-center gap-1">
                         {isInsights && pipelineMode === 'fallback' && (
@@ -156,18 +149,18 @@ export function FieldLabSheet({
                         )}
                         <span
                           aria-hidden="true"
-                          className={`h-1.5 w-1.5 rounded-full ${selected ? 'bg-[#b93418]' : active ? 'bg-[#0e6f46]' : 'bg-[#211e1b]/25'}`}
+                          className={`h-1.5 w-1.5 rounded-full transition-transform ${selected ? 'scale-125 bg-[#b93418]' : active ? 'bg-[#0e6f46]' : 'bg-[#211e1b]/25'}`}
                         />
                       </span>
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-[#211e1b]">{stage.title}</div>
                       <div className="text-xs text-[#46413b]">{stage.sublabel}</div>
                     </div>
-                    <div className="font-mono text-xs font-medium text-[#a83118] tabular-nums">
-                      {isInsights && pipelineMode === 'fallback' ? 'Pure-Python math' : stage.meta}
+                    <div className="shrink-0 font-mono text-xs font-medium text-[#a83118] tabular-nums">
+                      {isInsights && pipelineMode === 'fallback' ? 'Pure Python' : stage.meta}
                     </div>
-                  </button>
+                  </motion.button>
                 )
               })}
             </div>
@@ -183,7 +176,7 @@ export function FieldLabSheet({
                   transition={{ duration: 0.16 }}
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[8px] border border-dashed border-[#b93418]/40 bg-[#faf5ec]/90 px-3.5 py-2.5 text-xs text-[#46413b]"
                 >
-                  <span className="rounded bg-[#b93418]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#a83118]">
+                  <span className="rounded bg-[#b93418]/12 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#a83118]">
                     {selectedDetail.label}
                   </span>
                   <span className="leading-relaxed">{selectedDetail.detail}</span>
@@ -198,7 +191,7 @@ export function FieldLabSheet({
                 return (
                   <div
                     key={m.key}
-                    className={`rounded-[6px] border px-3 py-2 ${
+                    className={`rounded-[6px] border px-3 py-2 last:col-span-2 sm:last:col-span-1 ${
                       active
                         ? 'border-[#c73c1f]/60 bg-[#faf5ec]'
                         : 'border-[#211e1b]/10 bg-[#faf5ec]/65'

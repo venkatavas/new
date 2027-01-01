@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 /* Woodblock-style engineering stamp tiles down left & right rails */
 const STAMP_GLYPHS: readonly { label: string; invert?: boolean; path: ReactNode }[] = [
@@ -103,15 +103,14 @@ export function StampRail({ side }: { side: 'left' | 'right' }) {
   })
 
   const ordered = side === 'left' ? STAMP_GLYPHS : [...STAMP_GLYPHS].reverse()
-  // 4 copies per half = 1536px per half (3072px track), zero cutoff even on 1440px tall screens
   const half = [...ordered, ...ordered, ...ordered, ...ordered]
   const tiles = [...half, ...half]
 
   return (
     <aside
       aria-hidden="true"
-      className={`rail-frame pointer-events-auto fixed top-0 bottom-0 z-[var(--z-rail)] hidden w-[var(--rail-w)] overflow-hidden xl:block ${
-        side === 'left' ? 'left-0 border-r border-white/10' : 'right-0 border-l border-white/10'
+      className={`rail-frame pointer-events-auto fixed top-0 bottom-0 z-[var(--z-rail)] hidden w-[var(--rail-w)] overflow-hidden opacity-55 transition-opacity hover:opacity-100 xl:block ${
+        side === 'left' ? 'left-0 border-r border-white/8' : 'right-0 border-l border-white/8'
       }`}
     >
       <motion.div
@@ -134,27 +133,6 @@ export function StampRail({ side }: { side: 'left' | 'right' }) {
         ))}
       </motion.div>
     </aside>
-  )
-}
-
-/* Slim mobile/tablet scroll-coupled micro-rail along top-under-dock / bottom edge */
-export function MobileScrollTrack() {
-  const reduceMotion = useReducedMotion()
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 })
-
-  if (reduceMotion) return null
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[var(--z-rail)] h-[3px] bg-[#f4ece0]/10 xl:hidden"
-    >
-      <motion.div
-        style={{ scaleX, transformOrigin: '0% 50%' }}
-        className="h-full w-full bg-gradient-to-r from-[#c73c1f] via-[#eb5f3f] to-[#f4bc4f]"
-      />
-    </div>
   )
 }
 

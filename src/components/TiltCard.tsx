@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   motion,
   useMotionTemplate,
@@ -25,6 +25,18 @@ export function TiltCard({
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const [isWide, setIsWide] = useState(
+    () => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 640px)').matches),
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)')
+    const onChange = (e: MediaQueryListEvent) => setIsWide(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const effectiveRotate = isWide ? baseRotate : 0
 
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
@@ -68,7 +80,7 @@ export function TiltCard({
 
   if (reduceMotion) {
     return (
-      <div className={className} style={{ transform: baseRotate ? `rotate(${baseRotate}deg)` : undefined }}>
+      <div className={className} style={{ transform: effectiveRotate ? `rotate(${effectiveRotate}deg)` : undefined }}>
         {children}
       </div>
     )
@@ -84,7 +96,7 @@ export function TiltCard({
         style={{
           rotateX,
           rotateY,
-          rotateZ: baseRotate,
+          rotateZ: effectiveRotate,
           y: liftY,
         }}
         className={`relative ${className}`}
